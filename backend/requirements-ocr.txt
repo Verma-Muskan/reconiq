@@ -1,0 +1,3 @@
+# Optional OCR dependencies for scanned documents. Large download.
+paddleocr==3.7.0
+paddlepaddle==3.3.1
