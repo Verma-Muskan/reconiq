@@ -5,12 +5,16 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from app.core.errors import ConflictError, NotFoundError
-from app.domain.enums import BatchStatus, ResultStatus
+from app.core.config import Settings
+from app.core.errors import NotFoundError
+from app.domain.enums import ResultStatus
 from app.models import ReconciliationBatch
 from app.repositories import audit
 from app.repositories import batches as repository
+from app.repositories import results as result_repository
 from app.schemas.batch import BatchCreate, BatchList, BatchRead
+from app.services import reconciliation
+from app.services.locks import lock_editable_batch
 from app.services.storage import FileStorage
 
 logger = logging.getLogger(__name__)
@@ -63,12 +67,10 @@ def list_batches(
     )
 
 
-def delete_batch(session: Session, storage: FileStorage, batch_id: UUID) -> None:
-    batch = repository.get_for_update(session, batch_id)
-    if batch is None:
-        raise NotFoundError("Batch not found.")
-    if batch.processing_status is BatchStatus.PROCESSING:
-        raise ConflictError("The batch is being processed and cannot be deleted yet.")
+def delete_batch(
+    session: Session, storage: FileStorage, settings: Settings, batch_id: UUID
+) -> None:
+    batch = lock_editable_batch(session, batch_id)
     reference = batch.reference
     audit.record(
         session,
@@ -78,7 +80,10 @@ def delete_batch(session: Session, storage: FileStorage, batch_id: UUID) -> None
         action="deleted",
         before={"reference": reference, "name": batch.name},
     )
+    invoice_keys = result_repository.invoice_keys(session, batch_id)
     repository.delete(session, batch)
+    # Another batch may have been flagged as a duplicate of an invoice in this one.
+    reconciliation.refresh_related(session, batch_id, invoice_keys, settings)
     session.commit()
     # Files go only after the database change is durable.
     storage.delete_batch(batch_id)

@@ -7,7 +7,7 @@ from app.domain.reconciliation.line_rules import check_lines
 from app.schemas.reconciliation import ReconciliationInput, ReconciliationOutcome
 
 # Increase when a rule changes, so stored results show which logic produced them.
-ENGINE_VERSION = "1.0.0"
+ENGINE_VERSION = "1.1.0"
 
 _RULES = (
     header_rules.check_documents_present,

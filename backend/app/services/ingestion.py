@@ -9,13 +9,16 @@ import pymupdf
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.core.errors import ConflictError, NotFoundError
+from app.core.errors import NotFoundError
 from app.domain.enums import BatchStatus, DocumentStatus, DocumentType, TypeSource
-from app.models import Document, ReconciliationBatch
+from app.models import Document
 from app.repositories import audit
 from app.repositories import batches as batch_repository
 from app.repositories import documents as repository
+from app.repositories import results as result_repository
 from app.schemas.document_api import DocumentRead, RejectedFile, UploadResult
+from app.services import reconciliation
+from app.services.locks import lock_editable_batch
 from app.services.storage import FileStorage
 
 logger = logging.getLogger(__name__)
@@ -77,16 +80,6 @@ def _inspect(content: bytes, settings: Settings) -> tuple[str, str, int]:
     return mime_type, extension, pages
 
 
-def lock_editable_batch(session: Session, batch_id: UUID) -> ReconciliationBatch:
-    """Locks the batch row so uploads, removals and processing cannot interleave."""
-    batch = batch_repository.get_for_update(session, batch_id)
-    if batch is None:
-        raise NotFoundError("Batch not found.")
-    if batch.processing_status is BatchStatus.PROCESSING:
-        raise ConflictError("The batch is being processed. Try again when it has finished.")
-    return batch
-
-
 def add_documents(
     session: Session,
     storage: FileStorage,
@@ -137,6 +130,8 @@ def add_documents(
             )
         if created:
             batch.processing_status = BatchStatus.DRAFT
+            # The stored result does not cover the new files.
+            reconciliation.sync_result(session, batch, settings)
         session.commit()
     except Exception:
         for document in created:
@@ -170,10 +165,17 @@ def list_documents(session: Session, batch_id: UUID) -> list[DocumentRead]:
     ]
 
 
-def delete_document(session: Session, storage: FileStorage, document_id: UUID) -> None:
+def delete_document(
+    session: Session, storage: FileStorage, settings: Settings, document_id: UUID
+) -> None:
     document = _find(session, document_id)
     batch = lock_editable_batch(session, document.batch_id)
     path, name = document.storage_path, document.original_filename
+    doc_type = document.doc_type
+    invoice_keys = result_repository.invoice_keys(session, batch.id)
+    reconciliation.drop_line_matches(batch, document.id)
+    if doc_type is DocumentType.PURCHASE_ORDER:
+        reconciliation.drop_order_line_matches(batch, None)
     audit.record(
         session,
         batch_id=batch.id,
@@ -186,17 +188,26 @@ def delete_document(session: Session, storage: FileStorage, document_id: UUID) -
     session.flush()
     if not repository.list_for_batch(session, batch.id):
         batch.processing_status = BatchStatus.DRAFT
+    reconciliation.sync_result(session, batch, settings)
+    if doc_type is DocumentType.INVOICE:
+        reconciliation.refresh_related(session, batch.id, invoice_keys, settings)
     session.commit()
     storage.delete(path)
 
 
-def set_document_type(session: Session, document_id: UUID, doc_type: DocumentType) -> DocumentRead:
+def set_document_type(
+    session: Session, document_id: UUID, doc_type: DocumentType, settings: Settings
+) -> DocumentRead:
     """A person's choice of type. The document must then be processed again."""
     document = _find(session, document_id)
     batch = lock_editable_batch(session, document.batch_id)
     before = document.doc_type
     source = TypeSource.AUTO if doc_type is DocumentType.UNKNOWN else TypeSource.USER
     if (before, document.type_source) != (doc_type, source):
+        invoice_keys = result_repository.invoice_keys(session, batch.id)
+        reconciliation.drop_line_matches(batch, document.id)
+        if before is DocumentType.PURCHASE_ORDER:
+            reconciliation.drop_order_line_matches(batch, None)
         repository.delete_record(session, document.id)
         session.expire(document, ["record"])
         document.doc_type = doc_type
@@ -214,6 +225,9 @@ def set_document_type(session: Session, document_id: UUID, doc_type: DocumentTyp
             before={"doc_type": before.value},
             after={"doc_type": doc_type.value},
         )
+        reconciliation.sync_result(session, batch, settings)
+        if before is DocumentType.INVOICE:
+            reconciliation.refresh_related(session, batch.id, invoice_keys, settings)
     session.commit()
     session.refresh(document)
     return DocumentRead.model_validate(document)

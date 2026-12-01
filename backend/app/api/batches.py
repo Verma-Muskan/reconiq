@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query, status
 
-from app.api.deps import SessionDep, StorageDep
+from app.api.deps import SessionDep, SettingsDep, StorageDep
 from app.domain.enums import ResultStatus
 from app.schemas.batch import BatchCreate, BatchList, BatchRead
 from app.services import batches as service
@@ -32,5 +32,7 @@ def get_batch(batch_id: UUID, session: SessionDep) -> BatchRead:
 
 
 @router.delete("/{batch_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_batch(batch_id: UUID, session: SessionDep, storage: StorageDep) -> None:
-    service.delete_batch(session, storage, batch_id)
+def delete_batch(
+    batch_id: UUID, session: SessionDep, storage: StorageDep, settings: SettingsDep
+) -> None:
+    service.delete_batch(session, storage, settings, batch_id)

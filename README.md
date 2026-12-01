@@ -12,14 +12,52 @@ ReconIQ never approves invoices or starts payments. It helps a person decide.
 | 1 | Setup, database, schemas, API skeleton | Done |
 | 2 | Reconciliation engine | Done |
 | 3 | Upload, extraction, validation, LLM adapter | Done |
-| 4 | Extraction connected to the engine | Not started |
+| 4 | Extraction connected to the engine | Done |
 | 5 | Streamlit interface | Not started |
 | 6 | Investigation agent | Not started |
 | 7 | Excel reports, evaluation, documentation | Not started |
 
-Today the API manages batches, accepts PDF and image uploads, identifies each document and
-extracts its fields and line items with their source positions. The reconciliation engine works on
-structured JSON but is **not yet connected** to the extracted data, and there is no web interface.
+The whole workflow works through the API: upload documents, extract them, reconcile, correct
+values, recalculate and detect duplicate invoices. There is **no web interface yet** and no Excel
+report.
+
+## See the whole flow
+
+With the API running, this uploads synthetic documents, corrects a value, recalculates and
+submits a duplicate, then deletes what it created:
+
+```powershell
+.venv\Scripts\python.exe scripts\demo.py
+```
+
+## Reconcile, correct and review
+
+| Request | Purpose |
+|---|---|
+| `GET /batches/{id}/result` | Status, discrepancies, checks and line comparison |
+| `PUT /documents/{id}/record` | Correct values; the result is recalculated |
+| `PUT /batches/{id}/line-matches` | Pair or unpair line items by hand |
+| `POST /batches/{id}/reconcile` | Recalculate, optionally with new tolerances |
+| `GET /batches/{id}/history` | Earlier results and every change |
+
+To correct a value, send the `version` from the record and only what changes. Send amounts as
+text so that no precision is lost:
+
+```json
+{ "version": 1, "header": { "total_amount": "120950.00" } }
+```
+
+`line_items`, when sent, replaces the whole list. Keep each line's `line_no`.
+
+How results stay trustworthy:
+
+- A result is **withdrawn** as soon as documents are added or retyped, and recalculated after
+  corrections and removals. Every run is kept in the history.
+- No result is produced while a document is unprocessed or failed, or when a batch holds two
+  invoices or two purchase orders.
+- What was originally extracted is never overwritten. Corrected values are marked as manual.
+- A duplicate invoice is flagged on the **later** upload, and related batches are rechecked when
+  an earlier invoice is corrected or removed.
 
 ## Upload and extract
 
@@ -86,7 +124,8 @@ All rules are deterministic Python using `Decimal`; no language model takes part
 3. **Needs review** - something is uncertain or missing
 4. **Matched** - every required check passed
 
-A missing value never counts as a match, even when it is missing on both sides.
+A missing value never counts as a match, even when it is missing on both sides. It is reported as
+a missing field, not as a mismatch.
 
 **Line pairing**, in order: manual pairing, item code, identical description, similar
 description. The last always needs review, and items whose sizes differ (M8 and M10) are never

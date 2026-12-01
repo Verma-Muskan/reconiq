@@ -88,8 +88,9 @@ class Context:
     ) -> CheckStatus:
         """Record a check.
 
-        `severity` applies to mismatches. A review note is low severity and a missing
-        value is medium, unless the missing document rule states otherwise.
+        `severity` and `kind` apply to mismatches. A review note is low severity. A missing
+        value is always reported as a missing field with medium severity; a missing
+        document keeps its own type and severity.
         """
         sources = sources or []
         self.checks.append(
@@ -110,7 +111,9 @@ class Context:
         if status is CheckStatus.NEEDS_REVIEW:
             severity = Severity.LOW
         elif status is CheckStatus.MISSING and kind is not DiscrepancyType.MISSING_DOCUMENT:
+            # An absent value is not evidence of a mismatch or a duplicate.
             severity = Severity.MEDIUM
+            kind = DiscrepancyType.MISSING_OR_INVALID_FIELD
         self.discrepancies.append(
             DiscrepancyItem(
                 type=kind,

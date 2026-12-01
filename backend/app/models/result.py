@@ -48,6 +48,10 @@ class Discrepancy(IdMixin, CreatedAtMixin, Base):
     result_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("reconciliation_results.id", ondelete="CASCADE"), index=True
     )
+    # Order in which the engine listed it, most serious first.
+    position: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    # With `field` and `line_key`, identifies the same finding across recalculations.
+    rule_id: Mapped[str] = mapped_column(String(100), default="", server_default=text("''"))
     type: Mapped[DiscrepancyType] = mapped_column(enum_type(DiscrepancyType, "type"), index=True)
     severity: Mapped[Severity] = mapped_column(enum_type(Severity, "severity"))
     field: Mapped[str | None] = mapped_column(String(100))

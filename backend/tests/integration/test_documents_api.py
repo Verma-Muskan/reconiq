@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings
 from app.domain.enums import BatchStatus, DocumentStatus
 from app.models import Document, ExtractedRecord, ReconciliationBatch
 from app.services import processing
@@ -251,7 +252,7 @@ def test_changes_are_refused_while_processing(client: TestClient, session: Sessi
 def test_interrupted_processing_is_recovered(client: TestClient, session: Session) -> None:
     batch_id = make_batch(client)
     upload_classic(client, batch_id)
-    processing.start(session, UUID(batch_id))
+    processing.start(session, Settings(_env_file=None), UUID(batch_id))
 
     assert processing.recover_interrupted(session) == 1
 

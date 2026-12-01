@@ -10,6 +10,7 @@ from uuid import UUID
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.core.config import Settings
 from app.core.errors import ConflictError, NotFoundError
 from app.domain.enums import BatchStatus, DocumentStatus, DocumentType, TypeSource
 from app.extraction.errors import DocumentError
@@ -17,8 +18,10 @@ from app.models import Document, ReconciliationBatch
 from app.repositories import audit
 from app.repositories import batches as batch_repository
 from app.repositories import documents as repository
+from app.repositories import results as result_repository
 from app.schemas.document_api import DocumentRead, ProcessingStatusRead
-from app.services.ingestion import lock_editable_batch
+from app.services import reconciliation
+from app.services.locks import lock_editable_batch
 from app.services.pipeline import DocumentPipeline
 from app.services.records import save_record
 from app.services.storage import FileStorage
@@ -33,17 +36,22 @@ def get_status(session: Session, batch_id: UUID) -> ProcessingStatusRead:
     found = batch_repository.get(session, batch_id)
     if found is None:
         raise NotFoundError("Batch not found.")
+    batch = found[0]
+    documents = repository.list_for_batch(session, batch_id)
+    blocked = None
+    finished = batch.processing_status in (BatchStatus.PROCESSED, BatchStatus.FAILED)
+    if finished and batch.result_status is None:
+        blocked = reconciliation.blocking_reason(documents)
     return ProcessingStatusRead(
         batch_id=batch_id,
-        processing_status=found[0].processing_status,
-        documents=[
-            DocumentRead.model_validate(document)
-            for document in repository.list_for_batch(session, batch_id)
-        ],
+        processing_status=batch.processing_status,
+        result_status=batch.result_status,
+        reconciliation_blocked=blocked,
+        documents=[DocumentRead.model_validate(document) for document in documents],
     )
 
 
-def start(session: Session, batch_id: UUID) -> ProcessingStatusRead:
+def start(session: Session, settings: Settings, batch_id: UUID) -> ProcessingStatusRead:
     """Claims the batch. Documents already processed are left alone."""
     batch = lock_editable_batch(session, batch_id)
     documents = repository.list_for_batch(session, batch_id)
@@ -57,6 +65,8 @@ def start(session: Session, batch_id: UUID) -> ProcessingStatusRead:
         document.processing_status = DocumentStatus.PROCESSING
         document.stage = None
         document.error_message = None
+    # Withdraw any earlier result while the documents are being read.
+    reconciliation.sync_result(session, batch, settings)
     session.commit()
     return get_status(session, batch_id)
 
@@ -120,10 +130,22 @@ def run(
             with session_factory() as session:
                 _process_document(session, storage, pipeline, document_id)
     finally:
-        _finish(session_factory, batch_id)
+        _finish(session_factory, pipeline.settings, batch_id)
 
 
-def _finish(session_factory: sessionmaker[Session], batch_id: UUID) -> None:
+def _reconcile(session: Session, batch: ReconciliationBatch, settings: Settings) -> None:
+    """A failure here must not leave the batch locked or lose the extracted data."""
+    try:
+        with session.begin_nested():
+            reconciliation.sync_result(session, batch, settings)
+            keys = result_repository.invoice_keys(session, batch.id)
+            reconciliation.refresh_related(session, batch.id, keys, settings)
+    except Exception:
+        logger.exception("Reconciliation failed for batch %s", batch.id)
+        batch.processing_status = BatchStatus.FAILED
+
+
+def _finish(session_factory: sessionmaker[Session], settings: Settings, batch_id: UUID) -> None:
     """Always releases the batch, so it can never stay locked in `processing`."""
     with session_factory() as session:
         batch = session.get(ReconciliationBatch, batch_id, with_for_update=True)
@@ -144,6 +166,8 @@ def _finish(session_factory: sessionmaker[Session], batch_id: UUID) -> None:
             action="processed",
             after={"documents": len(documents), "failed": failed},
         )
+        session.flush()
+        _reconcile(session, batch, settings)
         session.commit()
 
 

@@ -112,6 +112,8 @@ def test_a_missing_value_never_counts_as_matched(paths: list[tuple]) -> None:
     outcome = run(payload)
     assert outcome.status == "needs_review", [d.description for d in outcome.discrepancies]
     assert outcome.discrepancies
+    # Nothing absent may be described as a mismatch or a duplicate.
+    assert discrepancy_types(outcome) == ["missing_or_invalid_field"]
 
 
 @pytest.mark.parametrize(

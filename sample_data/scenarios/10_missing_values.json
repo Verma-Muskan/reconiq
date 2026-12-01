@@ -3,9 +3,7 @@
   "expected": {
     "status": "needs_review",
     "discrepancy_types": [
-      "duplicate_invoice",
-      "missing_or_invalid_field",
-      "quantity_mismatch"
+      "missing_or_invalid_field"
     ]
   },
   "input": {

@@ -9,6 +9,7 @@ from app.domain.enums import (
     DocumentStatus,
     DocumentType,
     ProcessingStage,
+    ResultStatus,
     TypeSource,
 )
 from app.schemas.common import StrictModel
@@ -52,6 +53,9 @@ class DocumentTypeUpdate(StrictModel):
 class ProcessingStatusRead(BaseModel):
     batch_id: UUID
     processing_status: BatchStatus
+    result_status: ResultStatus | None
+    # Why a processed batch has no result, for example two invoices.
+    reconciliation_blocked: str | None = None
     documents: list[DocumentRead]
 
 

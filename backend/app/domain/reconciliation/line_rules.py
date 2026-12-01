@@ -261,13 +261,13 @@ def _check_line_arithmetic(ctx: Context, row: Row) -> None:
                 expected = to_paisa(quantity * price)
             if not complete:
                 status = CheckStatus.MISSING
-                text = f"A {doc.label} line total cannot be verified: a value is missing."
+                text = f"The {doc.label} line total cannot be verified: a value is missing."
             elif within(expected, total, tolerances.total_abs, tolerances.total_pct):
                 status = CheckStatus.MATCHED
                 text = f"The {doc.label} line total equals quantity times unit price."
             else:
                 status = CheckStatus.MISMATCH
-                text = f"A {doc.label} line total does not equal quantity times unit price."
+                text = f"The {doc.label} line total does not equal quantity times unit price."
             ctx.add(
                 f"line.arithmetic.{side}",
                 status,

@@ -16,7 +16,8 @@ from app.schemas.document_api import (
     RecordRead,
     UploadResult,
 )
-from app.services import ingestion, processing, records
+from app.schemas.result_api import RecordUpdate
+from app.services import corrections, ingestion, processing, records
 
 router = APIRouter(tags=["documents"])
 
@@ -64,8 +65,10 @@ def process_batch(
     session_factory: SessionFactoryDep,
     storage: StorageDep,
     pipeline: PipelineDep,
+    settings: SettingsDep,
 ) -> ProcessingStatusRead:
-    result = processing.start(session, batch_id)
+    """Reads the documents in the background, then reconciles them."""
+    result = processing.start(session, settings, batch_id)
     background.add_task(processing.run, session_factory, storage, pipeline, batch_id)
     return result
 
@@ -82,14 +85,16 @@ def get_document(document_id: UUID, session: SessionDep) -> DocumentRead:
 
 @router.patch("/documents/{document_id}", response_model=DocumentRead)
 def set_document_type(
-    document_id: UUID, payload: DocumentTypeUpdate, session: SessionDep
+    document_id: UUID, payload: DocumentTypeUpdate, session: SessionDep, settings: SettingsDep
 ) -> DocumentRead:
-    return ingestion.set_document_type(session, document_id, payload.doc_type)
+    return ingestion.set_document_type(session, document_id, payload.doc_type, settings)
 
 
 @router.delete("/documents/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_document(document_id: UUID, session: SessionDep, storage: StorageDep) -> None:
-    ingestion.delete_document(session, storage, document_id)
+def delete_document(
+    document_id: UUID, session: SessionDep, storage: StorageDep, settings: SettingsDep
+) -> None:
+    ingestion.delete_document(session, storage, settings, document_id)
 
 
 def _stored_file(session: SessionDep, storage: StorageDep, document_id: UUID):
@@ -134,3 +139,11 @@ def page_image(
 @router.get("/documents/{document_id}/record", response_model=RecordRead)
 def get_record(document_id: UUID, session: SessionDep) -> RecordRead:
     return records.get_record(session, document_id)
+
+
+@router.put("/documents/{document_id}/record", response_model=RecordRead)
+def correct_record(
+    document_id: UUID, payload: RecordUpdate, session: SessionDep, settings: SettingsDep
+) -> RecordRead:
+    """Saves corrections and recalculates the reconciliation."""
+    return corrections.update_record(session, document_id, payload, settings)
