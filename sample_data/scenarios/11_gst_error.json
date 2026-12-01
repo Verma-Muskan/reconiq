@@ -1,0 +1,116 @@
+{
+  "description": "CGST and SGST differ, which also raises the invoice total.",
+  "expected": {
+    "status": "mismatch",
+    "discrepancy_types": [
+      "invoice_amount_mismatch",
+      "tax_mismatch"
+    ]
+  },
+  "input": {
+    "invoice": {
+      "document_id": "11111111-1111-1111-1111-111111111111",
+      "data": {
+        "vendor_name": "Sharma Traders Pvt Ltd",
+        "vendor_gstin": "27ABCDE1234F1Z5",
+        "buyer_gstin": "29PQRSX5678L1Z2",
+        "currency": "INR",
+        "subtotal": "102500.00",
+        "tax": "19150.00",
+        "cgst": "9225.00",
+        "sgst": "9925.00",
+        "total_amount": "121650.00",
+        "line_items": [
+          {
+            "line_no": 1,
+            "item_code": "BRK-01",
+            "description": "Steel Bracket",
+            "quantity": "100",
+            "unit": "pcs",
+            "unit_price": "1000.00",
+            "total_amount": "100000.00"
+          },
+          {
+            "line_no": 2,
+            "item_code": "BLT-08",
+            "description": "Hex Bolt M8",
+            "quantity": "500",
+            "unit": "pcs",
+            "unit_price": "5.00",
+            "total_amount": "2500.00"
+          }
+        ],
+        "invoice_number": "INV-501",
+        "invoice_date": "2026-11-10",
+        "po_number": "PO-1001"
+      }
+    },
+    "purchase_order": {
+      "document_id": "22222222-2222-2222-2222-222222222222",
+      "data": {
+        "vendor_name": "Sharma Traders Pvt Ltd",
+        "vendor_gstin": "27ABCDE1234F1Z5",
+        "buyer_gstin": "29PQRSX5678L1Z2",
+        "currency": "INR",
+        "subtotal": "102500.00",
+        "tax": "18450.00",
+        "cgst": "9225.00",
+        "sgst": "9225.00",
+        "total_amount": "120950.00",
+        "line_items": [
+          {
+            "line_no": 1,
+            "item_code": "BRK-01",
+            "description": "Steel Bracket",
+            "quantity": "100",
+            "unit": "pcs",
+            "unit_price": "1000.00",
+            "total_amount": "100000.00"
+          },
+          {
+            "line_no": 2,
+            "item_code": "BLT-08",
+            "description": "Hex Bolt M8",
+            "quantity": "500",
+            "unit": "pcs",
+            "unit_price": "5.00",
+            "total_amount": "2500.00"
+          }
+        ],
+        "po_number": "PO-1001",
+        "po_date": "2026-11-01"
+      }
+    },
+    "goods_receipts": [
+      {
+        "document_id": "33333333-3333-3333-3333-333333333333",
+        "data": {
+          "grn_number": "GRN-301",
+          "grn_date": "2026-11-08",
+          "po_number": "PO-1001",
+          "vendor_name": "Sharma Traders Pvt Ltd",
+          "line_items": [
+            {
+              "line_no": 1,
+              "item_code": "BRK-01",
+              "description": "Steel Bracket",
+              "quantity": "100",
+              "unit": "pcs",
+              "unit_price": null,
+              "total_amount": null
+            },
+            {
+              "line_no": 2,
+              "item_code": "BLT-08",
+              "description": "Hex Bolt M8",
+              "quantity": "500",
+              "unit": "pcs",
+              "unit_price": null,
+              "total_amount": null
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

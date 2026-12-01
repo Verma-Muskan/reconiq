@@ -10,7 +10,7 @@ ReconIQ never approves invoices or starts payments. It helps a person decide.
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Setup, database, schemas, API skeleton | Done |
-| 2 | Reconciliation engine | Not started |
+| 2 | Reconciliation engine | Done |
 | 3 | Upload, extraction, validation, LLM adapter | Not started |
 | 4 | Extraction connected to the engine | Not started |
 | 5 | Streamlit interface | Not started |
@@ -18,7 +18,61 @@ ReconIQ never approves invoices or starts payments. It helps a person decide.
 | 7 | Excel reports, evaluation, documentation | Not started |
 
 Today the API can create, list, read and delete reconciliation batches, report dashboard counts
-and report health. It cannot upload or reconcile documents yet.
+and report health. The reconciliation engine works on structured JSON, but is **not yet connected
+to the API**, and documents cannot be uploaded.
+
+## Try the reconciliation engine
+
+No database, Docker or LLM is needed:
+
+```powershell
+.venv\Scripts\python.exe scripts\reconcile_json.py sample_data\scenarios\02_unit_price_mismatch.json
+.venv\Scripts\python.exe scripts\reconcile_json.py sample_data\scenarios\*.json
+```
+
+Add `--checks` to see every rule that ran. The files in
+[sample_data/scenarios](sample_data/scenarios) are synthetic, with hand-specified expected
+results that the tests verify.
+
+## How reconciliation works
+
+All rules are deterministic Python using `Decimal`; no language model takes part.
+
+**Overall status**, first match wins:
+
+1. **Mismatch** - at least one confirmed conflict
+2. **Missing document** - no invoice, purchase order or goods receipt
+3. **Needs review** - something is uncertain or missing
+4. **Matched** - every required check passed
+
+A missing value never counts as a match, even when it is missing on both sides.
+
+**Line pairing**, in order: manual pairing, item code, identical description, similar
+description. The last always needs review, and items whose sizes differ (M8 and M10) are never
+paired by description. Lines for one item are summed, so split deliveries work.
+
+| Check | Mismatch | Needs review |
+|---|---|---|
+| Vendor (GSTIN, then vendor ID, then name) | Different identifier or clearly different name | Similar name |
+| PO number | Different | Missing |
+| Currency | Different | Assumed value conflicts with a stated one |
+| Quantity: billed vs ordered, billed vs received | Higher | Lower (partial) |
+| Quantity: received vs ordered | Higher | Lower (partial) |
+| Unit price | Outside tolerance | Missing, different unit, or several prices |
+| Totals: invoice vs PO | Higher | Lower, or PO tax basis unknown |
+| Arithmetic and GST breakdown | Does not add up | A component is missing |
+| Lines | Billed or received but not ordered | Ordered but not billed or received |
+| Duplicate invoice | Same vendor and number, or identical file | Same vendor, date and amount |
+
+**Default tolerances:** totals ±1.00, unit price ±0.01, quantity 0. Each also accepts a
+percentage; the larger limit applies.
+
+**Assumptions**, shown in the result rather than blocking it: INR when no currency is stated, and
+the same unit when only one document states it.
+
+**Not covered:** several invoices against one PO (cumulative over-billing is not detected),
+discounts, freight and other charges as separate fields, credit notes, unit conversion, whether a
+GST rate is correct for an HSN code, and the GSTIN check digit (only the format is checked).
 
 ## Quick start with Docker
 
@@ -99,12 +153,13 @@ backend/
   app/
     api/            HTTP routes
     core/           configuration, database, logging, errors
-    domain/         business rules, independent of web and database code
+    domain/         reconciliation engine, independent of web and database code
     models/         SQLAlchemy tables
     repositories/   queries
     schemas/        Pydantic models
     services/       use cases and transactions
   migrations/       Alembic
   tests/
-scripts/            environment checks
+sample_data/        synthetic reconciliation scenarios
+scripts/            environment checks and the JSON reconciliation command
 ```
