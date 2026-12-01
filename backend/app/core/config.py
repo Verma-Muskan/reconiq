@@ -41,6 +41,14 @@ class Settings(BaseSettings):
 
     default_currency: str = Field(default="INR", min_length=3, max_length=3)
 
+    # OCR is used only for pages without a text layer.
+    ocr_enabled: bool = True
+    ocr_dpi: int = Field(default=200, ge=72, le=400)
+    ocr_detection_model: str = "PP-OCRv5_mobile_det"
+    ocr_recognition_model: str = "en_PP-OCRv5_mobile_rec"
+    ocr_detection_max_side: int = Field(default=1280, ge=320, le=4000)
+    ocr_cache_dir: Path = PROJECT_ROOT / "models_cache" / "paddle"
+
     llm_provider: LLMProvider = LLMProvider.NONE
     llm_model: str | None = None
     llm_base_url: str | None = None

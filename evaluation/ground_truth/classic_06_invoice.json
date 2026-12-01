@@ -1,0 +1,44 @@
+{
+  "file": "sample_data/invoices/classic_06.pdf",
+  "layout": "classic",
+  "document_type": "invoice",
+  "data": {
+    "invoice_number": "INV/2026/52087",
+    "invoice_date": "2026-08-10",
+    "po_number": "PO-7153",
+    "vendor_name": "Iyer Electricals Private Limited",
+    "vendor_gstin": "29WXYZA7890B1Z6",
+    "vendor_id": null,
+    "buyer_gstin": "08CDEFG2345H1Z9",
+    "currency": "INR",
+    "subtotal": "19508.25",
+    "tax": null,
+    "cgst": null,
+    "sgst": null,
+    "igst": "3511.49",
+    "round_off": "0.26",
+    "total_amount": "23020.00",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "WLD-31",
+        "description": "Welding Rod 3.15 mm",
+        "hsn_sac": "8311",
+        "quantity": "103",
+        "unit": "kg",
+        "unit_price": "178.50",
+        "total_amount": "18385.50"
+      },
+      {
+        "line_no": 2,
+        "item_code": "NUT-08",
+        "description": "Hex Nut M8",
+        "hsn_sac": "7318",
+        "quantity": "499",
+        "unit": "pcs",
+        "unit_price": "2.25",
+        "total_amount": "1122.75"
+      }
+    ]
+  }
+}

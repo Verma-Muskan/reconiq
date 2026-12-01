@@ -1,0 +1,45 @@
+{
+  "file": "sample_data/goods_receipts/boxed_06.pdf",
+  "layout": "boxed",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-44691",
+    "grn_date": "2026-03-18",
+    "po_number": "PO-8781",
+    "vendor_name": "Gupta Hardware Stores",
+    "vendor_gstin": null,
+    "total_received_quantity": null,
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "WLD-31",
+        "description": "Welding Rod 3.15 mm",
+        "hsn_sac": null,
+        "quantity": "23",
+        "unit": "kg",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": "BOX-12",
+        "description": "Corrugated Carton Large",
+        "hsn_sac": null,
+        "quantity": "464",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 3,
+        "item_code": "BRG-62",
+        "description": "Ball Bearing 6204",
+        "hsn_sac": null,
+        "quantity": "58",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

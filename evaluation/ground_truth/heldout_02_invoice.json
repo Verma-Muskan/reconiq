@@ -1,0 +1,84 @@
+{
+  "file": "sample_data/invoices/heldout_02.pdf",
+  "layout": "heldout",
+  "document_type": "invoice",
+  "data": {
+    "invoice_number": "INV/2026/51384",
+    "invoice_date": "2026-03-06",
+    "po_number": "PO-2129",
+    "vendor_name": "Verdant Packaging Solutions",
+    "vendor_gstin": "24QRSTU3456V1Z2",
+    "vendor_id": null,
+    "buyer_gstin": "29PQRSX5678L1Z2",
+    "currency": "INR",
+    "subtotal": "513009.25",
+    "tax": null,
+    "cgst": "46170.83",
+    "sgst": "46170.83",
+    "igst": null,
+    "round_off": "0.09",
+    "total_amount": "605351.00",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": null,
+        "description": "Welding Rod 3.15 mm",
+        "hsn_sac": "8311",
+        "quantity": "83",
+        "unit": "kg",
+        "unit_price": "178.50",
+        "total_amount": "14815.50"
+      },
+      {
+        "line_no": 2,
+        "item_code": null,
+        "description": "Hex Nut M8",
+        "hsn_sac": "7318",
+        "quantity": "539",
+        "unit": "pcs",
+        "unit_price": "2.25",
+        "total_amount": "1212.75"
+      },
+      {
+        "line_no": 3,
+        "item_code": null,
+        "description": "Brass Ball Valve 25 mm",
+        "hsn_sac": "8481",
+        "quantity": "594",
+        "unit": "pcs",
+        "unit_price": "640.00",
+        "total_amount": "380160.00"
+      },
+      {
+        "line_no": 4,
+        "item_code": null,
+        "description": "Ball Bearing 6204",
+        "hsn_sac": "8482",
+        "quantity": "452",
+        "unit": "pcs",
+        "unit_price": "215.00",
+        "total_amount": "97180.00"
+      },
+      {
+        "line_no": 5,
+        "item_code": null,
+        "description": "Copper Cable 1.5 mm",
+        "hsn_sac": "8544",
+        "quantity": "298",
+        "unit": "m",
+        "unit_price": "42.00",
+        "total_amount": "12516.00"
+      },
+      {
+        "line_no": 6,
+        "item_code": null,
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": "4015",
+        "quantity": "75",
+        "unit": "pair",
+        "unit_price": "95.00",
+        "total_amount": "7125.00"
+      }
+    ]
+  }
+}

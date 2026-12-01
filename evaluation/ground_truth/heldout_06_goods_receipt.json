@@ -1,0 +1,35 @@
+{
+  "file": "sample_data/goods_receipts/heldout_06.pdf",
+  "layout": "heldout",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-55394",
+    "grn_date": "2026-10-22",
+    "po_number": "PO-1578",
+    "vendor_name": "Verdant Packaging Solutions",
+    "vendor_gstin": null,
+    "total_received_quantity": null,
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": null,
+        "description": "Industrial Paint Grey",
+        "hsn_sac": null,
+        "quantity": "426",
+        "unit": "l",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": null,
+        "description": "Corrugated Carton Large",
+        "hsn_sac": null,
+        "quantity": "49",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

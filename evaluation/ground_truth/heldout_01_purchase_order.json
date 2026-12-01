@@ -1,0 +1,83 @@
+{
+  "file": "sample_data/purchase_orders/heldout_01.pdf",
+  "layout": "heldout",
+  "document_type": "purchase_order",
+  "data": {
+    "po_number": "PO-1661",
+    "po_date": "2026-01-29",
+    "vendor_name": "Gupta Hardware Stores",
+    "vendor_gstin": "07FGHIJ5678K1Z3",
+    "vendor_id": null,
+    "buyer_gstin": "29PQRSX5678L1Z2",
+    "currency": "INR",
+    "subtotal": "437280.00",
+    "tax": null,
+    "cgst": "39355.20",
+    "sgst": "39355.20",
+    "igst": null,
+    "round_off": null,
+    "total_amount": "515990.40",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": null,
+        "description": "Brass Ball Valve 25 mm",
+        "hsn_sac": "8481",
+        "quantity": "497",
+        "unit": "pcs",
+        "unit_price": "640.00",
+        "total_amount": "318080.00"
+      },
+      {
+        "line_no": 2,
+        "item_code": null,
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": "4015",
+        "quantity": "132",
+        "unit": "pair",
+        "unit_price": "95.00",
+        "total_amount": "12540.00"
+      },
+      {
+        "line_no": 3,
+        "item_code": null,
+        "description": "Copper Cable 1.5 mm",
+        "hsn_sac": "8544",
+        "quantity": "599",
+        "unit": "m",
+        "unit_price": "42.00",
+        "total_amount": "25158.00"
+      },
+      {
+        "line_no": 4,
+        "item_code": null,
+        "description": "Hex Bolt M8",
+        "hsn_sac": "7318",
+        "quantity": "97",
+        "unit": "pcs",
+        "unit_price": "5.50",
+        "total_amount": "533.50"
+      },
+      {
+        "line_no": 5,
+        "item_code": null,
+        "description": "Welding Rod 3.15 mm",
+        "hsn_sac": "8311",
+        "quantity": "447",
+        "unit": "kg",
+        "unit_price": "178.50",
+        "total_amount": "79789.50"
+      },
+      {
+        "line_no": 6,
+        "item_code": null,
+        "description": "Hex Nut M8",
+        "hsn_sac": "7318",
+        "quantity": "524",
+        "unit": "pcs",
+        "unit_price": "2.25",
+        "total_amount": "1179.00"
+      }
+    ]
+  }
+}

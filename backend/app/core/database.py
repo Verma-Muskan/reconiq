@@ -2,7 +2,9 @@
 
 from collections.abc import Iterator
 from functools import lru_cache
+from typing import Annotated
 
+from fastapi import Depends
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -23,7 +25,14 @@ def get_session_factory() -> sessionmaker[Session]:
     return sessionmaker(bind=get_engine(), expire_on_commit=False)
 
 
-def get_session() -> Iterator[Session]:
+def session_factory_dependency() -> sessionmaker[Session]:
+    """Overridden in tests; background work uses it to open its own sessions."""
+    return get_session_factory()
+
+
+def get_session(
+    factory: Annotated[sessionmaker[Session], Depends(session_factory_dependency)],
+) -> Iterator[Session]:
     """FastAPI dependency. Services decide when to commit."""
-    with get_session_factory()() as session:
+    with factory() as session:
         yield session

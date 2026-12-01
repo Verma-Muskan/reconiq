@@ -1,0 +1,75 @@
+{
+  "file": "sample_data/goods_receipts/heldout_02.pdf",
+  "layout": "heldout",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-51055",
+    "grn_date": "2026-03-04",
+    "po_number": "PO-2129",
+    "vendor_name": "Verdant Packaging Solutions",
+    "vendor_gstin": null,
+    "total_received_quantity": null,
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": null,
+        "description": "Welding Rod 3.15 mm",
+        "hsn_sac": null,
+        "quantity": "83",
+        "unit": "kg",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": null,
+        "description": "Hex Nut M8",
+        "hsn_sac": null,
+        "quantity": "539",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 3,
+        "item_code": null,
+        "description": "Brass Ball Valve 25 mm",
+        "hsn_sac": null,
+        "quantity": "594",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 4,
+        "item_code": null,
+        "description": "Ball Bearing 6204",
+        "hsn_sac": null,
+        "quantity": "452",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 5,
+        "item_code": null,
+        "description": "Copper Cable 1.5 mm",
+        "hsn_sac": null,
+        "quantity": "298",
+        "unit": "m",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 6,
+        "item_code": null,
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": null,
+        "quantity": "75",
+        "unit": "pair",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

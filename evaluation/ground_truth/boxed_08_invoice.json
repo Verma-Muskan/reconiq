@@ -1,0 +1,84 @@
+{
+  "file": "sample_data/invoices/boxed_08.pdf",
+  "layout": "boxed",
+  "document_type": "invoice",
+  "data": {
+    "invoice_number": "INV/2026/16639",
+    "invoice_date": "2026-07-03",
+    "po_number": "PO-6059",
+    "vendor_name": "Gupta Hardware Stores",
+    "vendor_gstin": "07FGHIJ5678K1Z3",
+    "vendor_id": null,
+    "buyer_gstin": "29PQRSX5678L1Z2",
+    "currency": "INR",
+    "subtotal": "575108.00",
+    "tax": "103519.44",
+    "cgst": "51759.72",
+    "sgst": "51759.72",
+    "igst": null,
+    "round_off": "-0.44",
+    "total_amount": "678627.00",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "BOX-12",
+        "description": "Corrugated Carton Large",
+        "hsn_sac": null,
+        "quantity": "340",
+        "unit": "pcs",
+        "unit_price": "36.75",
+        "total_amount": "12495.00"
+      },
+      {
+        "line_no": 2,
+        "item_code": "BRG-62",
+        "description": "Ball Bearing 6204",
+        "hsn_sac": null,
+        "quantity": "503",
+        "unit": "pcs",
+        "unit_price": "215.00",
+        "total_amount": "108145.00"
+      },
+      {
+        "line_no": 3,
+        "item_code": "BRK-01",
+        "description": "Steel Bracket",
+        "hsn_sac": null,
+        "quantity": "402",
+        "unit": "pcs",
+        "unit_price": "1000.00",
+        "total_amount": "402000.00"
+      },
+      {
+        "line_no": 4,
+        "item_code": "GLV-02",
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": null,
+        "quantity": "311",
+        "unit": "pair",
+        "unit_price": "95.00",
+        "total_amount": "29545.00"
+      },
+      {
+        "line_no": 5,
+        "item_code": "CBL-15",
+        "description": "Copper Cable 1.5 mm",
+        "hsn_sac": null,
+        "quantity": "516",
+        "unit": "m",
+        "unit_price": "42.00",
+        "total_amount": "21672.00"
+      },
+      {
+        "line_no": 6,
+        "item_code": "NUT-08",
+        "description": "Hex Nut M8",
+        "hsn_sac": null,
+        "quantity": "556",
+        "unit": "pcs",
+        "unit_price": "2.25",
+        "total_amount": "1251.00"
+      }
+    ]
+  }
+}

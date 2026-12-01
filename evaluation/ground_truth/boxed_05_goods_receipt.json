@@ -1,0 +1,45 @@
+{
+  "file": "sample_data/goods_receipts/boxed_05.pdf",
+  "layout": "boxed",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-21692",
+    "grn_date": "2026-03-11",
+    "po_number": "PO-1675",
+    "vendor_name": "Lakshmi Industrial Supplies LLP",
+    "vendor_gstin": null,
+    "total_received_quantity": null,
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "VLV-25",
+        "description": "Brass Ball Valve 25 mm",
+        "hsn_sac": null,
+        "quantity": "381",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": "BRK-01",
+        "description": "Steel Bracket",
+        "hsn_sac": null,
+        "quantity": "446",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 3,
+        "item_code": "WLD-31",
+        "description": "Welding Rod 3.15 mm",
+        "hsn_sac": null,
+        "quantity": "188",
+        "unit": "kg",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "file": "sample_data/goods_receipts/classic_01.pdf",
+  "layout": "classic",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-97319",
+    "grn_date": "2026-05-15",
+    "po_number": "PO-4326",
+    "vendor_name": "Lakshmi Industrial Supplies LLP",
+    "vendor_gstin": null,
+    "total_received_quantity": "1533",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "BLT-08",
+        "description": "Hex Bolt M8",
+        "hsn_sac": null,
+        "quantity": "171",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": "GLV-02",
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": null,
+        "quantity": "549",
+        "unit": "pair",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 3,
+        "item_code": "BOX-12",
+        "description": "Corrugated Carton Large",
+        "hsn_sac": null,
+        "quantity": "449",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 4,
+        "item_code": "BRK-01",
+        "description": "Steel Bracket",
+        "hsn_sac": null,
+        "quantity": "135",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 5,
+        "item_code": "CBL-15",
+        "description": "Copper Cable 1.5 mm",
+        "hsn_sac": null,
+        "quantity": "229",
+        "unit": "m",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

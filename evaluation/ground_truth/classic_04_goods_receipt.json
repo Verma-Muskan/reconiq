@@ -1,0 +1,55 @@
+{
+  "file": "sample_data/goods_receipts/classic_04.pdf",
+  "layout": "classic",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-75996",
+    "grn_date": "2026-07-20",
+    "po_number": "PO-3232",
+    "vendor_name": "Gupta Hardware Stores",
+    "vendor_gstin": null,
+    "total_received_quantity": "641",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "BRK-01",
+        "description": "Steel Bracket",
+        "hsn_sac": null,
+        "quantity": "78",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": "VLV-25",
+        "description": "Brass Ball Valve 25 mm",
+        "hsn_sac": null,
+        "quantity": "235",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 3,
+        "item_code": "NUT-08",
+        "description": "Hex Nut M8",
+        "hsn_sac": null,
+        "quantity": "301",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 4,
+        "item_code": "CBL-15",
+        "description": "Copper Cable 1.5 mm",
+        "hsn_sac": null,
+        "quantity": "27",
+        "unit": "m",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

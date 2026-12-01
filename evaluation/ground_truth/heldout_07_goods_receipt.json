@@ -1,0 +1,75 @@
+{
+  "file": "sample_data/goods_receipts/heldout_07.pdf",
+  "layout": "heldout",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-69885",
+    "grn_date": "2026-08-20",
+    "po_number": "PO-5960",
+    "vendor_name": "Lakshmi Industrial Supplies LLP",
+    "vendor_gstin": null,
+    "total_received_quantity": null,
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": null,
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": null,
+        "quantity": "311",
+        "unit": "pair",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": null,
+        "description": "Hex Bolt M8",
+        "hsn_sac": null,
+        "quantity": "97",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 3,
+        "item_code": null,
+        "description": "Brass Ball Valve 25 mm",
+        "hsn_sac": null,
+        "quantity": "34",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 4,
+        "item_code": null,
+        "description": "Welding Rod 3.15 mm",
+        "hsn_sac": null,
+        "quantity": "200",
+        "unit": "kg",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 5,
+        "item_code": null,
+        "description": "Industrial Paint Grey",
+        "hsn_sac": null,
+        "quantity": "591",
+        "unit": "l",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 6,
+        "item_code": null,
+        "description": "Steel Bracket",
+        "hsn_sac": null,
+        "quantity": "391",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "file": "sample_data/goods_receipts/boxed_04.pdf",
+  "layout": "boxed",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-68150",
+    "grn_date": "2026-11-04",
+    "po_number": "PO-3257",
+    "vendor_name": "Lakshmi Industrial Supplies LLP",
+    "vendor_gstin": null,
+    "total_received_quantity": null,
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "VLV-25",
+        "description": "Brass Ball Valve 25 mm",
+        "hsn_sac": null,
+        "quantity": "7",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": "CBL-15",
+        "description": "Copper Cable 1.5 mm",
+        "hsn_sac": null,
+        "quantity": "445",
+        "unit": "m",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

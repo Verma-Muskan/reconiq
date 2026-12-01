@@ -1,0 +1,136 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, BackgroundTasks, File, Path, Response, UploadFile, status
+from fastapi.responses import FileResponse
+
+from app.api.deps import PipelineDep, SessionDep, SessionFactoryDep, SettingsDep, StorageDep
+from app.core.errors import AppError, NotFoundError
+from app.extraction.errors import DocumentError
+from app.extraction.text_source import open_document, render_page
+from app.models import Document
+from app.schemas.document_api import (
+    DocumentRead,
+    DocumentTypeUpdate,
+    ProcessingStatusRead,
+    RecordRead,
+    UploadResult,
+)
+from app.services import ingestion, processing, records
+
+router = APIRouter(tags=["documents"])
+
+PREVIEW_DPI = 110
+
+
+@router.post(
+    "/batches/{batch_id}/documents",
+    response_model=UploadResult,
+    status_code=status.HTTP_201_CREATED,
+)
+def upload_documents(
+    batch_id: UUID,
+    files: Annotated[list[UploadFile], File()],
+    session: SessionDep,
+    storage: StorageDep,
+    settings: SettingsDep,
+    response: Response,
+) -> UploadResult:
+    if len(files) > ingestion.MAX_DOCUMENTS_PER_BATCH:
+        raise AppError(f"Upload at most {ingestion.MAX_DOCUMENTS_PER_BATCH} files at a time.")
+    # Read one byte past the limit, so oversized files are detected without loading them.
+    limit = settings.max_upload_mb * 1024 * 1024 + 1
+    uploads = [(file.filename, file.file.read(limit)) for file in files]
+    result = ingestion.add_documents(session, storage, settings, batch_id, uploads)
+    if not result.created:
+        response.status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    return result
+
+
+@router.get("/batches/{batch_id}/documents", response_model=list[DocumentRead])
+def list_documents(batch_id: UUID, session: SessionDep) -> list[DocumentRead]:
+    return ingestion.list_documents(session, batch_id)
+
+
+@router.post(
+    "/batches/{batch_id}/process",
+    response_model=ProcessingStatusRead,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+def process_batch(
+    batch_id: UUID,
+    background: BackgroundTasks,
+    session: SessionDep,
+    session_factory: SessionFactoryDep,
+    storage: StorageDep,
+    pipeline: PipelineDep,
+) -> ProcessingStatusRead:
+    result = processing.start(session, batch_id)
+    background.add_task(processing.run, session_factory, storage, pipeline, batch_id)
+    return result
+
+
+@router.get("/batches/{batch_id}/status", response_model=ProcessingStatusRead)
+def processing_status(batch_id: UUID, session: SessionDep) -> ProcessingStatusRead:
+    return processing.get_status(session, batch_id)
+
+
+@router.get("/documents/{document_id}", response_model=DocumentRead)
+def get_document(document_id: UUID, session: SessionDep) -> DocumentRead:
+    return ingestion.get_document(session, document_id)
+
+
+@router.patch("/documents/{document_id}", response_model=DocumentRead)
+def set_document_type(
+    document_id: UUID, payload: DocumentTypeUpdate, session: SessionDep
+) -> DocumentRead:
+    return ingestion.set_document_type(session, document_id, payload.doc_type)
+
+
+@router.delete("/documents/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_document(document_id: UUID, session: SessionDep, storage: StorageDep) -> None:
+    ingestion.delete_document(session, storage, document_id)
+
+
+def _stored_file(session: SessionDep, storage: StorageDep, document_id: UUID):
+    document = session.get(Document, document_id)
+    if document is None:
+        raise NotFoundError("Document not found.")
+    path = storage.path(document.storage_path)
+    if not path.is_file():
+        raise NotFoundError("The stored file is missing.")
+    return document, path
+
+
+@router.get("/documents/{document_id}/file", response_class=FileResponse)
+def download_document(document_id: UUID, session: SessionDep, storage: StorageDep):
+    document, path = _stored_file(session, storage, document_id)
+    return FileResponse(
+        path,
+        media_type=document.mime_type,
+        filename=document.original_filename,
+        headers={"X-Content-Type-Options": "nosniff"},
+    )
+
+
+@router.get("/documents/{document_id}/pages/{page_number}", response_class=Response)
+def page_image(
+    document_id: UUID,
+    page_number: Annotated[int, Path(ge=1)],
+    session: SessionDep,
+    storage: StorageDep,
+) -> Response:
+    _, path = _stored_file(session, storage, document_id)
+    try:
+        with open_document(path) as pdf:
+            if page_number > pdf.page_count:
+                raise NotFoundError("The document does not have that page.")
+            image = render_page(pdf[page_number - 1], PREVIEW_DPI).tobytes("png")
+    except DocumentError as error:
+        raise NotFoundError(str(error)) from error
+    return Response(image, media_type="image/png")
+
+
+@router.get("/documents/{document_id}/record", response_model=RecordRead)
+def get_record(document_id: UUID, session: SessionDep) -> RecordRead:
+    return records.get_record(session, document_id)

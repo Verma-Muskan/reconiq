@@ -1,0 +1,44 @@
+{
+  "file": "sample_data/invoices/heldout_06.pdf",
+  "layout": "heldout",
+  "document_type": "invoice",
+  "data": {
+    "invoice_number": "INV/2026/15382",
+    "invoice_date": "2026-10-24",
+    "po_number": "PO-1578",
+    "vendor_name": "Verdant Packaging Solutions",
+    "vendor_gstin": "24QRSTU3456V1Z2",
+    "vendor_id": null,
+    "buyer_gstin": "08CDEFG2345H1Z9",
+    "currency": "INR",
+    "subtotal": "165810.75",
+    "tax": null,
+    "cgst": null,
+    "sgst": null,
+    "igst": "29845.94",
+    "round_off": "0.31",
+    "total_amount": "195657.00",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": null,
+        "description": "Industrial Paint Grey",
+        "hsn_sac": "3208",
+        "quantity": "426",
+        "unit": "l",
+        "unit_price": "385.00",
+        "total_amount": "164010.00"
+      },
+      {
+        "line_no": 2,
+        "item_code": null,
+        "description": "Corrugated Carton Large",
+        "hsn_sac": "4819",
+        "quantity": "49",
+        "unit": "pcs",
+        "unit_price": "36.75",
+        "total_amount": "1800.75"
+      }
+    ]
+  }
+}

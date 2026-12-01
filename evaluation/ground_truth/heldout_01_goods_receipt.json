@@ -1,0 +1,75 @@
+{
+  "file": "sample_data/goods_receipts/heldout_01.pdf",
+  "layout": "heldout",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-13653",
+    "grn_date": "2026-02-05",
+    "po_number": "PO-1661",
+    "vendor_name": "Gupta Hardware Stores",
+    "vendor_gstin": null,
+    "total_received_quantity": null,
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": null,
+        "description": "Brass Ball Valve 25 mm",
+        "hsn_sac": null,
+        "quantity": "497",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": null,
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": null,
+        "quantity": "132",
+        "unit": "pair",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 3,
+        "item_code": null,
+        "description": "Copper Cable 1.5 mm",
+        "hsn_sac": null,
+        "quantity": "599",
+        "unit": "m",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 4,
+        "item_code": null,
+        "description": "Hex Bolt M8",
+        "hsn_sac": null,
+        "quantity": "97",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 5,
+        "item_code": null,
+        "description": "Welding Rod 3.15 mm",
+        "hsn_sac": null,
+        "quantity": "447",
+        "unit": "kg",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 6,
+        "item_code": null,
+        "description": "Hex Nut M8",
+        "hsn_sac": null,
+        "quantity": "524",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

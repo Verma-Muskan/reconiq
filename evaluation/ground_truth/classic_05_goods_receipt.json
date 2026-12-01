@@ -1,0 +1,55 @@
+{
+  "file": "sample_data/goods_receipts/classic_05.pdf",
+  "layout": "classic",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-52425",
+    "grn_date": "2026-05-07",
+    "po_number": "PO-5912",
+    "vendor_name": "Gupta Hardware Stores",
+    "vendor_gstin": null,
+    "total_received_quantity": "1186",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "BOX-12",
+        "description": "Corrugated Carton Large",
+        "hsn_sac": null,
+        "quantity": "491",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": "VLV-25",
+        "description": "Brass Ball Valve 25 mm",
+        "hsn_sac": null,
+        "quantity": "208",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 3,
+        "item_code": "PNT-20",
+        "description": "Industrial Paint Grey",
+        "hsn_sac": null,
+        "quantity": "410",
+        "unit": "l",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 4,
+        "item_code": "GLV-02",
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": null,
+        "quantity": "77",
+        "unit": "pair",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

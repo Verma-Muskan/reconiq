@@ -16,10 +16,13 @@ from sqlalchemy import Engine, create_engine, make_url, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.config import get_settings
-from app.core.database import get_session
+from app.api.deps import get_pipeline, get_storage
+from app.core.config import Settings, get_settings
+from app.core.database import session_factory_dependency
 from app.main import create_app
 from app.models import Base
+from app.services.pipeline import DocumentPipeline
+from app.services.storage import FileStorage
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
@@ -90,13 +93,36 @@ def session(session_factory: sessionmaker[Session]) -> Iterator[Session]:
 
 
 @pytest.fixture
-def client(session_factory: sessionmaker[Session]) -> Iterator[TestClient]:
+def storage(tmp_path: Path) -> FileStorage:
+    return FileStorage(tmp_path / "storage")
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return Settings(_env_file=None, max_upload_mb=1, max_pages_per_document=5)
+
+
+@pytest.fixture
+def pipeline(settings: Settings) -> DocumentPipeline:
+    """Rules only: no OCR models and no language model."""
+    return DocumentPipeline(settings, ocr=None, llm=None)
+
+
+@pytest.fixture
+def client(
+    session_factory: sessionmaker[Session],
+    storage: FileStorage,
+    settings: Settings,
+    pipeline: DocumentPipeline,
+) -> Iterator[TestClient]:
     app = create_app()
-
-    def override() -> Iterator[Session]:
-        with session_factory() as session:
-            yield session
-
-    app.dependency_overrides[get_session] = override
+    app.dependency_overrides.update(
+        {
+            session_factory_dependency: lambda: session_factory,
+            get_settings: lambda: settings,
+            get_storage: lambda: storage,
+            get_pipeline: lambda: pipeline,
+        }
+    )
     with TestClient(app) as client:
         yield client

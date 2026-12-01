@@ -1,0 +1,75 @@
+{
+  "file": "sample_data/goods_receipts/heldout_03.pdf",
+  "layout": "heldout",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-13391",
+    "grn_date": "2026-02-14",
+    "po_number": "PO-9071",
+    "vendor_name": "Verdant Packaging Solutions",
+    "vendor_gstin": null,
+    "total_received_quantity": null,
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": null,
+        "description": "Hex Nut M8",
+        "hsn_sac": null,
+        "quantity": "564",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": null,
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": null,
+        "quantity": "185",
+        "unit": "pair",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 3,
+        "item_code": null,
+        "description": "Hex Bolt M8",
+        "hsn_sac": null,
+        "quantity": "45",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 4,
+        "item_code": null,
+        "description": "Copper Cable 1.5 mm",
+        "hsn_sac": null,
+        "quantity": "100",
+        "unit": "m",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 5,
+        "item_code": null,
+        "description": "Steel Bracket",
+        "hsn_sac": null,
+        "quantity": "88",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 6,
+        "item_code": null,
+        "description": "Industrial Paint Grey",
+        "hsn_sac": null,
+        "quantity": "439",
+        "unit": "l",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

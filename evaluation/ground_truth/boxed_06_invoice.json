@@ -1,0 +1,54 @@
+{
+  "file": "sample_data/invoices/boxed_06.pdf",
+  "layout": "boxed",
+  "document_type": "invoice",
+  "data": {
+    "invoice_number": "INV/2026/85315",
+    "invoice_date": "2026-03-20",
+    "po_number": "PO-8781",
+    "vendor_name": "Gupta Hardware Stores",
+    "vendor_gstin": "07FGHIJ5678K1Z3",
+    "vendor_id": null,
+    "buyer_gstin": "29PQRSX5678L1Z2",
+    "currency": "INR",
+    "subtotal": "33627.50",
+    "tax": "6052.95",
+    "cgst": null,
+    "sgst": null,
+    "igst": "6052.95",
+    "round_off": "-0.45",
+    "total_amount": "39680.00",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "WLD-31",
+        "description": "Welding Rod 3.15 mm",
+        "hsn_sac": null,
+        "quantity": "23",
+        "unit": "kg",
+        "unit_price": "178.50",
+        "total_amount": "4105.50"
+      },
+      {
+        "line_no": 2,
+        "item_code": "BOX-12",
+        "description": "Corrugated Carton Large",
+        "hsn_sac": null,
+        "quantity": "464",
+        "unit": "pcs",
+        "unit_price": "36.75",
+        "total_amount": "17052.00"
+      },
+      {
+        "line_no": 3,
+        "item_code": "BRG-62",
+        "description": "Ball Bearing 6204",
+        "hsn_sac": null,
+        "quantity": "58",
+        "unit": "pcs",
+        "unit_price": "215.00",
+        "total_amount": "12470.00"
+      }
+    ]
+  }
+}

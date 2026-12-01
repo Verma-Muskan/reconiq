@@ -1,0 +1,35 @@
+{
+  "file": "sample_data/goods_receipts/boxed_01.pdf",
+  "layout": "boxed",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-36093",
+    "grn_date": "2026-04-04",
+    "po_number": "PO-7568",
+    "vendor_name": "Verdant Packaging Solutions",
+    "vendor_gstin": null,
+    "total_received_quantity": null,
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "CBL-15",
+        "description": "Copper Cable 1.5 mm",
+        "hsn_sac": null,
+        "quantity": "570",
+        "unit": "m",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": "BLT-08",
+        "description": "Hex Bolt M8",
+        "hsn_sac": null,
+        "quantity": "388",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

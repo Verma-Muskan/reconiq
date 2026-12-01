@@ -11,6 +11,7 @@ from app.models import ReconciliationBatch
 from app.repositories import audit
 from app.repositories import batches as repository
 from app.schemas.batch import BatchCreate, BatchList, BatchRead
+from app.services.storage import FileStorage
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +63,7 @@ def list_batches(
     )
 
 
-def delete_batch(session: Session, batch_id: UUID) -> None:
+def delete_batch(session: Session, storage: FileStorage, batch_id: UUID) -> None:
     batch = repository.get_for_update(session, batch_id)
     if batch is None:
         raise NotFoundError("Batch not found.")
@@ -79,4 +80,6 @@ def delete_batch(session: Session, batch_id: UUID) -> None:
     )
     repository.delete(session, batch)
     session.commit()
+    # Files go only after the database change is durable.
+    storage.delete_batch(batch_id)
     logger.info("Deleted batch %s", reference)

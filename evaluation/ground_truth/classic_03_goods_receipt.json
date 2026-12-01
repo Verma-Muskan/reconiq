@@ -1,0 +1,55 @@
+{
+  "file": "sample_data/goods_receipts/classic_03.pdf",
+  "layout": "classic",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-59291",
+    "grn_date": "2026-05-10",
+    "po_number": "PO-2961",
+    "vendor_name": "Lakshmi Industrial Supplies LLP",
+    "vendor_gstin": null,
+    "total_received_quantity": "1257",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "PNT-20",
+        "description": "Industrial Paint Grey",
+        "hsn_sac": null,
+        "quantity": "301",
+        "unit": "l",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": "WLD-31",
+        "description": "Welding Rod 3.15 mm",
+        "hsn_sac": null,
+        "quantity": "392",
+        "unit": "kg",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 3,
+        "item_code": "BLT-08",
+        "description": "Hex Bolt M8",
+        "hsn_sac": null,
+        "quantity": "329",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 4,
+        "item_code": "BRG-62",
+        "description": "Ball Bearing 6204",
+        "hsn_sac": null,
+        "quantity": "235",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

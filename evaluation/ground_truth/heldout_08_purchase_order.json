@@ -1,0 +1,53 @@
+{
+  "file": "sample_data/purchase_orders/heldout_08.pdf",
+  "layout": "heldout",
+  "document_type": "purchase_order",
+  "data": {
+    "po_number": "PO-7216",
+    "po_date": "2026-02-17",
+    "vendor_name": "Lakshmi Industrial Supplies LLP",
+    "vendor_gstin": "33KLMNO9012P1Z8",
+    "vendor_id": null,
+    "buyer_gstin": "08CDEFG2345H1Z9",
+    "currency": "INR",
+    "subtotal": "160107.25",
+    "tax": null,
+    "cgst": "14409.65",
+    "sgst": "14409.65",
+    "igst": null,
+    "round_off": "0.45",
+    "total_amount": "188927.00",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": null,
+        "description": "Copper Cable 1.5 mm",
+        "hsn_sac": "8544",
+        "quantity": "21",
+        "unit": "m",
+        "unit_price": "42.00",
+        "total_amount": "882.00"
+      },
+      {
+        "line_no": 2,
+        "item_code": null,
+        "description": "Industrial Paint Grey",
+        "hsn_sac": "3208",
+        "quantity": "412",
+        "unit": "l",
+        "unit_price": "385.00",
+        "total_amount": "158620.00"
+      },
+      {
+        "line_no": 3,
+        "item_code": null,
+        "description": "Hex Nut M8",
+        "hsn_sac": "7318",
+        "quantity": "269",
+        "unit": "pcs",
+        "unit_price": "2.25",
+        "total_amount": "605.25"
+      }
+    ]
+  }
+}

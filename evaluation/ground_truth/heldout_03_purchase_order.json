@@ -1,0 +1,83 @@
+{
+  "file": "sample_data/purchase_orders/heldout_03.pdf",
+  "layout": "heldout",
+  "document_type": "purchase_order",
+  "data": {
+    "po_number": "PO-9071",
+    "po_date": "2026-02-07",
+    "vendor_name": "Verdant Packaging Solutions",
+    "vendor_gstin": "24QRSTU3456V1Z2",
+    "vendor_id": null,
+    "buyer_gstin": "29PQRSX5678L1Z2",
+    "currency": "INR",
+    "subtotal": "280306.50",
+    "tax": null,
+    "cgst": null,
+    "sgst": null,
+    "igst": "50455.17",
+    "round_off": null,
+    "total_amount": "330761.67",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": null,
+        "description": "Hex Nut M8",
+        "hsn_sac": "7318",
+        "quantity": "564",
+        "unit": "pcs",
+        "unit_price": "2.25",
+        "total_amount": "1269.00"
+      },
+      {
+        "line_no": 2,
+        "item_code": null,
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": "4015",
+        "quantity": "185",
+        "unit": "pair",
+        "unit_price": "95.00",
+        "total_amount": "17575.00"
+      },
+      {
+        "line_no": 3,
+        "item_code": null,
+        "description": "Hex Bolt M8",
+        "hsn_sac": "7318",
+        "quantity": "45",
+        "unit": "pcs",
+        "unit_price": "5.50",
+        "total_amount": "247.50"
+      },
+      {
+        "line_no": 4,
+        "item_code": null,
+        "description": "Copper Cable 1.5 mm",
+        "hsn_sac": "8544",
+        "quantity": "100",
+        "unit": "m",
+        "unit_price": "42.00",
+        "total_amount": "4200.00"
+      },
+      {
+        "line_no": 5,
+        "item_code": null,
+        "description": "Steel Bracket",
+        "hsn_sac": "7308",
+        "quantity": "88",
+        "unit": "pcs",
+        "unit_price": "1000.00",
+        "total_amount": "88000.00"
+      },
+      {
+        "line_no": 6,
+        "item_code": null,
+        "description": "Industrial Paint Grey",
+        "hsn_sac": "3208",
+        "quantity": "439",
+        "unit": "l",
+        "unit_price": "385.00",
+        "total_amount": "169015.00"
+      }
+    ]
+  }
+}

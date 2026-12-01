@@ -11,15 +11,56 @@ ReconIQ never approves invoices or starts payments. It helps a person decide.
 |---|---|---|
 | 1 | Setup, database, schemas, API skeleton | Done |
 | 2 | Reconciliation engine | Done |
-| 3 | Upload, extraction, validation, LLM adapter | Not started |
+| 3 | Upload, extraction, validation, LLM adapter | Done |
 | 4 | Extraction connected to the engine | Not started |
 | 5 | Streamlit interface | Not started |
 | 6 | Investigation agent | Not started |
 | 7 | Excel reports, evaluation, documentation | Not started |
 
-Today the API can create, list, read and delete reconciliation batches, report dashboard counts
-and report health. The reconciliation engine works on structured JSON, but is **not yet connected
-to the API**, and documents cannot be uploaded.
+Today the API manages batches, accepts PDF and image uploads, identifies each document and
+extracts its fields and line items with their source positions. The reconciliation engine works on
+structured JSON but is **not yet connected** to the extracted data, and there is no web interface.
+
+## Upload and extract
+
+With the API running, open <http://127.0.0.1:8000/docs> and:
+
+1. `POST /batches` to create a batch.
+2. `POST /batches/{id}/documents` to upload files, for example one each from
+   [sample_data/invoices](sample_data/invoices),
+   [sample_data/purchase_orders](sample_data/purchase_orders) and
+   [sample_data/goods_receipts](sample_data/goods_receipts).
+3. `POST /batches/{id}/process`, then `GET /batches/{id}/status` until it is no longer
+   `processing`.
+4. `GET /documents/{id}/record` to see values, evidence and validation issues.
+
+If a type cannot be determined, set it with `PATCH /documents/{id}` and process again.
+
+### How extraction works
+
+1. Text and word positions come from the PDF text layer. Pages without one go to OCR.
+2. The title and labels decide the document type.
+3. Header values are found by their labels, line items by table column headings.
+4. If an LLM is configured, it is asked only for what the rules missed. A value it returns is
+   used **only if it appears in the document**, and is labelled for confirmation.
+5. Validation lists missing or invalid values.
+
+Nothing is guessed: an unreadable number stays empty and is reported. Numeric dates are read as
+DD/MM/YYYY.
+
+**Limits:** unfamiliar labels or table layouts are often missed (see the held-out score below),
+one file must hold one document, and handwriting is not supported.
+
+### Measured accuracy
+
+Results on synthetic documents are in
+[evaluation/results/extraction.md](evaluation/results/extraction.md). They overstate what to
+expect from real documents. To reproduce:
+
+```powershell
+.venv\Scripts\python.exe evaluation\generate_data.py
+.venv\Scripts\python.exe evaluation\metrics.py --write
+```
 
 ## Try the reconciliation engine
 
@@ -136,15 +177,18 @@ Check the configured provider: `.venv\Scripts\python.exe scripts\check_llm.py`
 
 ## OCR (optional, for scanned documents)
 
-OCR is installed in its own environment because it is large:
+OCR is a separate, large install:
 
 ```powershell
-py -3.12 -m venv .venv-ocr
-.venv-ocr\Scripts\python.exe -m pip install -r backend\requirements-ocr.txt
-.venv-ocr\Scripts\python.exe scripts\check_ocr.py
+.venv\Scripts\python.exe -m pip install -r backend\requirements-ocr.txt
+.venv\Scripts\python.exe scripts\check_ocr.py
 ```
 
-The first run downloads model files into `models_cache/`.
+The first run downloads model files into `models_cache/`. Without OCR, scanned files fail with a
+message saying so; digital PDFs are unaffected. On a laptop CPU expect tens of seconds per
+scanned page.
+
+The Docker image does **not** include OCR yet. To process scans, run the API locally.
 
 ## Layout
 
@@ -154,12 +198,20 @@ backend/
     api/            HTTP routes
     core/           configuration, database, logging, errors
     domain/         reconciliation engine, independent of web and database code
+    extraction/     PDF text, OCR, classification, field and table rules
+    llm/            optional language model client
     models/         SQLAlchemy tables
     repositories/   queries
     schemas/        Pydantic models
     services/       use cases and transactions
   migrations/       Alembic
   tests/
-sample_data/        synthetic reconciliation scenarios
+sample_data/        synthetic documents and reconciliation scenarios
+evaluation/         data generator, known values, metrics and results
 scripts/            environment checks and the JSON reconciliation command
 ```
+
+## Licensing note
+
+PDF reading uses [PyMuPDF](https://pymupdf.readthedocs.io/), which is licensed under the
+AGPL-3.0 or a commercial licence. Check those terms before distributing or hosting this software.

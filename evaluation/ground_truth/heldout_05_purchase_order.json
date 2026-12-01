@@ -1,0 +1,53 @@
+{
+  "file": "sample_data/purchase_orders/heldout_05.pdf",
+  "layout": "heldout",
+  "document_type": "purchase_order",
+  "data": {
+    "po_number": "PO-8050",
+    "po_date": "2026-04-16",
+    "vendor_name": "Verdant Packaging Solutions",
+    "vendor_gstin": "24QRSTU3456V1Z2",
+    "vendor_id": null,
+    "buyer_gstin": "29PQRSX5678L1Z2",
+    "currency": "INR",
+    "subtotal": "137778.50",
+    "tax": null,
+    "cgst": "12400.07",
+    "sgst": "12400.07",
+    "igst": null,
+    "round_off": null,
+    "total_amount": "162578.64",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": null,
+        "description": "Ball Bearing 6204",
+        "hsn_sac": "8482",
+        "quantity": "485",
+        "unit": "pcs",
+        "unit_price": "215.00",
+        "total_amount": "104275.00"
+      },
+      {
+        "line_no": 2,
+        "item_code": null,
+        "description": "Corrugated Carton Large",
+        "hsn_sac": "4819",
+        "quantity": "162",
+        "unit": "pcs",
+        "unit_price": "36.75",
+        "total_amount": "5953.50"
+      },
+      {
+        "line_no": 3,
+        "item_code": null,
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": "4015",
+        "quantity": "290",
+        "unit": "pair",
+        "unit_price": "95.00",
+        "total_amount": "27550.00"
+      }
+    ]
+  }
+}

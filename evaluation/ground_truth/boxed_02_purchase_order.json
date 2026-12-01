@@ -1,0 +1,83 @@
+{
+  "file": "sample_data/purchase_orders/boxed_02.pdf",
+  "layout": "boxed",
+  "document_type": "purchase_order",
+  "data": {
+    "po_number": "PO-5158",
+    "po_date": "2026-08-01",
+    "vendor_name": "Gupta Hardware Stores",
+    "vendor_gstin": "07FGHIJ5678K1Z3",
+    "vendor_id": null,
+    "buyer_gstin": "29PQRSX5678L1Z2",
+    "currency": "INR",
+    "subtotal": "653551.75",
+    "tax": null,
+    "cgst": "58819.66",
+    "sgst": "58819.66",
+    "igst": null,
+    "round_off": "-0.07",
+    "total_amount": "771191.00",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "BRK-01",
+        "description": "Steel Bracket",
+        "hsn_sac": null,
+        "quantity": "194",
+        "unit": "pcs",
+        "unit_price": "1000.00",
+        "total_amount": "194000.00"
+      },
+      {
+        "line_no": 2,
+        "item_code": "VLV-25",
+        "description": "Brass Ball Valve 25 mm",
+        "hsn_sac": null,
+        "quantity": "516",
+        "unit": "pcs",
+        "unit_price": "640.00",
+        "total_amount": "330240.00"
+      },
+      {
+        "line_no": 3,
+        "item_code": "BRG-62",
+        "description": "Ball Bearing 6204",
+        "hsn_sac": null,
+        "quantity": "154",
+        "unit": "pcs",
+        "unit_price": "215.00",
+        "total_amount": "33110.00"
+      },
+      {
+        "line_no": 4,
+        "item_code": "BOX-12",
+        "description": "Corrugated Carton Large",
+        "hsn_sac": null,
+        "quantity": "21",
+        "unit": "pcs",
+        "unit_price": "36.75",
+        "total_amount": "771.75"
+      },
+      {
+        "line_no": 5,
+        "item_code": "GLV-02",
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": null,
+        "quantity": "579",
+        "unit": "pair",
+        "unit_price": "95.00",
+        "total_amount": "55005.00"
+      },
+      {
+        "line_no": 6,
+        "item_code": "PNT-20",
+        "description": "Industrial Paint Grey",
+        "hsn_sac": null,
+        "quantity": "105",
+        "unit": "l",
+        "unit_price": "385.00",
+        "total_amount": "40425.00"
+      }
+    ]
+  }
+}

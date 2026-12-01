@@ -1,0 +1,74 @@
+{
+  "file": "sample_data/invoices/scanned_02.pdf",
+  "layout": "scanned",
+  "document_type": "invoice",
+  "data": {
+    "invoice_number": "INV/2026/37580",
+    "invoice_date": "2026-04-14",
+    "po_number": "PO-3625",
+    "vendor_name": "Sharma Traders Pvt Ltd",
+    "vendor_gstin": "27ABCDE1234F1Z5",
+    "vendor_id": null,
+    "buyer_gstin": "08CDEFG2345H1Z9",
+    "currency": "INR",
+    "subtotal": "175344.50",
+    "tax": null,
+    "cgst": "15781.01",
+    "sgst": "15781.01",
+    "igst": null,
+    "round_off": "0.48",
+    "total_amount": "206907.00",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "NUT-08",
+        "description": "Hex Nut M8",
+        "hsn_sac": "7318",
+        "quantity": "25",
+        "unit": "pcs",
+        "unit_price": "2.25",
+        "total_amount": "56.25"
+      },
+      {
+        "line_no": 2,
+        "item_code": "BRG-62",
+        "description": "Ball Bearing 6204",
+        "hsn_sac": "8482",
+        "quantity": "550",
+        "unit": "pcs",
+        "unit_price": "215.00",
+        "total_amount": "118250.00"
+      },
+      {
+        "line_no": 3,
+        "item_code": "GLV-02",
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": "4015",
+        "quantity": "481",
+        "unit": "pair",
+        "unit_price": "95.00",
+        "total_amount": "45695.00"
+      },
+      {
+        "line_no": 4,
+        "item_code": "BOX-12",
+        "description": "Corrugated Carton Large",
+        "hsn_sac": "4819",
+        "quantity": "225",
+        "unit": "pcs",
+        "unit_price": "36.75",
+        "total_amount": "8268.75"
+      },
+      {
+        "line_no": 5,
+        "item_code": "BLT-08",
+        "description": "Hex Bolt M8",
+        "hsn_sac": "7318",
+        "quantity": "559",
+        "unit": "pcs",
+        "unit_price": "5.50",
+        "total_amount": "3074.50"
+      }
+    ]
+  }
+}

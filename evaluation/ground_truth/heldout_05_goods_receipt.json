@@ -1,0 +1,45 @@
+{
+  "file": "sample_data/goods_receipts/heldout_05.pdf",
+  "layout": "heldout",
+  "document_type": "goods_receipt",
+  "data": {
+    "grn_number": "GRN-15224",
+    "grn_date": "2026-04-23",
+    "po_number": "PO-8050",
+    "vendor_name": "Verdant Packaging Solutions",
+    "vendor_gstin": null,
+    "total_received_quantity": null,
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": null,
+        "description": "Ball Bearing 6204",
+        "hsn_sac": null,
+        "quantity": "485",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 2,
+        "item_code": null,
+        "description": "Corrugated Carton Large",
+        "hsn_sac": null,
+        "quantity": "162",
+        "unit": "pcs",
+        "unit_price": null,
+        "total_amount": null
+      },
+      {
+        "line_no": 3,
+        "item_code": null,
+        "description": "Safety Gloves Nitrile",
+        "hsn_sac": null,
+        "quantity": "290",
+        "unit": "pair",
+        "unit_price": null,
+        "total_amount": null
+      }
+    ]
+  }
+}

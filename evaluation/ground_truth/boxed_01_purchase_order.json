@@ -1,0 +1,43 @@
+{
+  "file": "sample_data/purchase_orders/boxed_01.pdf",
+  "layout": "boxed",
+  "document_type": "purchase_order",
+  "data": {
+    "po_number": "PO-7568",
+    "po_date": "2026-03-28",
+    "vendor_name": "Verdant Packaging Solutions",
+    "vendor_gstin": "24QRSTU3456V1Z2",
+    "vendor_id": null,
+    "buyer_gstin": "08CDEFG2345H1Z9",
+    "currency": "INR",
+    "subtotal": "26074.00",
+    "tax": null,
+    "cgst": "2346.66",
+    "sgst": "2346.66",
+    "igst": null,
+    "round_off": null,
+    "total_amount": "30767.32",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "CBL-15",
+        "description": "Copper Cable 1.5 mm",
+        "hsn_sac": null,
+        "quantity": "570",
+        "unit": "m",
+        "unit_price": "42.00",
+        "total_amount": "23940.00"
+      },
+      {
+        "line_no": 2,
+        "item_code": "BLT-08",
+        "description": "Hex Bolt M8",
+        "hsn_sac": null,
+        "quantity": "388",
+        "unit": "pcs",
+        "unit_price": "5.50",
+        "total_amount": "2134.00"
+      }
+    ]
+  }
+}

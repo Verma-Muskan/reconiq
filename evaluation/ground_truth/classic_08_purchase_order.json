@@ -1,0 +1,43 @@
+{
+  "file": "sample_data/purchase_orders/classic_08.pdf",
+  "layout": "classic",
+  "document_type": "purchase_order",
+  "data": {
+    "po_number": "PO-4446",
+    "po_date": "2026-10-17",
+    "vendor_name": "Lakshmi Industrial Supplies LLP",
+    "vendor_gstin": "33KLMNO9012P1Z8",
+    "vendor_id": "V-1003",
+    "buyer_gstin": "29PQRSX5678L1Z2",
+    "currency": "INR",
+    "subtotal": "39177.00",
+    "tax": null,
+    "cgst": "3525.93",
+    "sgst": "3525.93",
+    "igst": null,
+    "round_off": "0.14",
+    "total_amount": "46229.00",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "NUT-08",
+        "description": "Hex Nut M8",
+        "hsn_sac": "7318",
+        "quantity": "276",
+        "unit": "pcs",
+        "unit_price": "2.25",
+        "total_amount": "621.00"
+      },
+      {
+        "line_no": 2,
+        "item_code": "WLD-31",
+        "description": "Welding Rod 3.15 mm",
+        "hsn_sac": "8311",
+        "quantity": "216",
+        "unit": "kg",
+        "unit_price": "178.50",
+        "total_amount": "38556.00"
+      }
+    ]
+  }
+}

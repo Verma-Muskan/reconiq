@@ -1,0 +1,5 @@
+# Never convert line endings in documents or images; that would corrupt them.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary

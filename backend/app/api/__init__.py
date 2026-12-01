@@ -2,9 +2,10 @@
 
 from fastapi import APIRouter
 
-from app.api import batches, dashboard, health
+from app.api import batches, dashboard, documents, health
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(health.router)
 api_router.include_router(batches.router)
+api_router.include_router(documents.router)
 api_router.include_router(dashboard.router)

@@ -1,0 +1,43 @@
+{
+  "file": "sample_data/purchase_orders/classic_07.pdf",
+  "layout": "classic",
+  "document_type": "purchase_order",
+  "data": {
+    "po_number": "PO-4276",
+    "po_date": "2026-04-17",
+    "vendor_name": "Sharma Traders Pvt Ltd",
+    "vendor_gstin": "27ABCDE1234F1Z5",
+    "vendor_id": "V-1001",
+    "buyer_gstin": "08CDEFG2345H1Z9",
+    "currency": "INR",
+    "subtotal": "225710.00",
+    "tax": null,
+    "cgst": "20313.90",
+    "sgst": "20313.90",
+    "igst": null,
+    "round_off": null,
+    "total_amount": "266337.80",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item_code": "PNT-20",
+        "description": "Industrial Paint Grey",
+        "hsn_sac": "3208",
+        "quantity": "46",
+        "unit": "l",
+        "unit_price": "385.00",
+        "total_amount": "17710.00"
+      },
+      {
+        "line_no": 2,
+        "item_code": "BRK-01",
+        "description": "Steel Bracket",
+        "hsn_sac": "7308",
+        "quantity": "208",
+        "unit": "pcs",
+        "unit_price": "1000.00",
+        "total_amount": "208000.00"
+      }
+    ]
+  }
+}
