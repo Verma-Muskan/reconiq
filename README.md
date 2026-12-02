@@ -13,15 +13,42 @@ ReconIQ never approves invoices or starts payments. It helps a person decide.
 | 2 | Reconciliation engine | Done |
 | 3 | Upload, extraction, validation, LLM adapter | Done |
 | 4 | Extraction connected to the engine | Done |
-| 5 | Streamlit interface | Not started |
+| 5 | Streamlit interface | Done |
 | 6 | Investigation agent | Not started |
 | 7 | Excel reports, evaluation, documentation | Not started |
 
-The whole workflow works through the API: upload documents, extract them, reconcile, correct
-values, recalculate and detect duplicate invoices. There is **no web interface yet** and no Excel
-report.
+The whole workflow works in the browser: upload documents, extract them, reconcile, correct
+values, recalculate and detect duplicate invoices. There is no investigation agent and no Excel
+report yet.
 
-## See the whole flow
+## Run it
+
+```powershell
+docker compose up --build -d --wait
+```
+
+Open <http://127.0.0.1:8501>. To try it, create a batch under **New reconciliation** and add one
+file each from [sample_data/invoices](sample_data/invoices),
+[sample_data/purchase_orders](sample_data/purchase_orders) and
+[sample_data/goods_receipts](sample_data/goods_receipts), using the same file name for all three
+(for example `classic_01.pdf`) so that they belong to one purchase.
+
+| Page | What you do there |
+|---|---|
+| Dashboard | See counts from the database, filter batches, follow recent activity |
+| New reconciliation | Create a batch, add and remove files, set a document type, start processing |
+| Processing | Watch each document pass through the five stages; retry failures |
+| Review and compare | Compare the documents side by side; correct values next to the source page |
+| Results | Status, discrepancies with highlighted sources, line pairing, tolerances, history |
+
+Dates are entered as DD/MM/YYYY and amounts may use Indian grouping (`1,20,950.00`).
+
+The API is documented at <http://127.0.0.1:8000/docs>. Stop with `docker compose down`; adding
+`-v` also **deletes the database and stored documents**.
+
+There is no authentication. Ports are bound to localhost; do not expose them to a network.
+
+## See the whole flow from the command line
 
 With the API running, this uploads synthetic documents, corrects a value, recalculates and
 submits a duplicate, then deletes what it created:
@@ -154,19 +181,6 @@ the same unit when only one document states it.
 discounts, freight and other charges as separate fields, credit notes, unit conversion, whether a
 GST rate is correct for an HSN code, and the GSTIN check digit (only the format is checked).
 
-## Quick start with Docker
-
-```powershell
-docker compose up --build -d --wait
-```
-
-- API documentation: <http://127.0.0.1:8000/docs>
-- Health: <http://127.0.0.1:8000/api/v1/health>
-
-Stop with `docker compose down`. Adding `-v` also **deletes the database and stored documents**.
-
-There is no authentication. Ports are bound to localhost; do not expose them to a network.
-
 ## Local development
 
 Needs Python 3.12 and Docker.
@@ -181,6 +195,16 @@ Set-Location backend
 ..\.venv\Scripts\alembic.exe upgrade head
 ..\.venv\Scripts\uvicorn.exe app.main:app --reload
 ```
+
+Then, in a second terminal, the web interface:
+
+```powershell
+Set-Location frontend
+..\.venv\Scripts\streamlit.exe run app.py
+```
+
+If the Docker stack is running, stop its `api` and `web` services first
+(`docker compose stop api web`), because they use the same ports.
 
 PostgreSQL is published on port **5434** so it does not clash with other installations.
 Use `127.0.0.1` rather than `localhost` in connection URLs: on some Windows machines
@@ -245,6 +269,7 @@ backend/
     services/       use cases and transactions
   migrations/       Alembic
   tests/
+frontend/           Streamlit interface; talks only to the API
 sample_data/        synthetic documents and reconciliation scenarios
 evaluation/         data generator, known values, metrics and results
 scripts/            environment checks and the JSON reconciliation command

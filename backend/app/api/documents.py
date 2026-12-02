@@ -1,3 +1,4 @@
+import math
 from typing import Annotated
 from uuid import UUID
 
@@ -5,9 +6,9 @@ from fastapi import APIRouter, BackgroundTasks, File, Path, Response, UploadFile
 from fastapi.responses import FileResponse
 
 from app.api.deps import PipelineDep, SessionDep, SessionFactoryDep, SettingsDep, StorageDep
-from app.core.errors import AppError, NotFoundError
+from app.core.errors import AppError, NotFoundError, UnprocessableError
 from app.extraction.errors import DocumentError
-from app.extraction.text_source import open_document, render_page
+from app.extraction.text_source import preview_page
 from app.models import Document
 from app.schemas.document_api import (
     DocumentRead,
@@ -118,21 +119,35 @@ def download_document(document_id: UUID, session: SessionDep, storage: StorageDe
     )
 
 
+def _parse_area(text: str | None) -> tuple[float, float, float, float] | None:
+    if text is None:
+        return None
+    try:
+        values = tuple(float(part) for part in text.split(","))
+    except ValueError:
+        values = ()
+    if len(values) != 4 or not all(math.isfinite(v) and abs(v) < 100_000 for v in values):
+        raise UnprocessableError("highlight must be four numbers: x0,y0,x1,y1.")
+    return values
+
+
 @router.get("/documents/{document_id}/pages/{page_number}", response_class=Response)
 def page_image(
     document_id: UUID,
     page_number: Annotated[int, Path(ge=1)],
     session: SessionDep,
     storage: StorageDep,
+    highlight: str | None = None,
 ) -> Response:
+    """The page as an image, optionally marking where a value was found."""
     _, path = _stored_file(session, storage, document_id)
+    area = _parse_area(highlight)
     try:
-        with open_document(path) as pdf:
-            if page_number > pdf.page_count:
-                raise NotFoundError("The document does not have that page.")
-            image = render_page(pdf[page_number - 1], PREVIEW_DPI).tobytes("png")
+        image = preview_page(path, page_number, PREVIEW_DPI, area)
     except DocumentError as error:
         raise NotFoundError(str(error)) from error
+    if image is None:
+        raise NotFoundError("The document does not have that page.")
     return Response(image, media_type="image/png")
 
 

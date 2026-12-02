@@ -49,6 +49,34 @@ def render_page(page: pymupdf.Page, dpi: int) -> pymupdf.Pixmap:
     return page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), colorspace=pymupdf.csRGB, alpha=False)
 
 
+def preview_page(
+    path: Path, page_number: int, dpi: int, highlight: tuple[float, float, float, float] | None
+) -> bytes | None:
+    """A page as PNG, optionally marking an area. None if the page does not exist.
+
+    `highlight` uses the same page coordinates as extraction evidence. The stored file is
+    never changed.
+    """
+    with open_document(path) as source:
+        if not 1 <= page_number <= source.page_count:
+            return None
+        if highlight is None:
+            return render_page(source[page_number - 1], dpi).tobytes("png")
+        # Images are converted so that a mark can be drawn on them.
+        data = source.tobytes() if source.is_pdf else source.convert_to_pdf()
+    with pymupdf.open("pdf", data) as document:
+        page = document[page_number - 1]
+        area = pymupdf.Rect(highlight) + (-2, -2, 2, 2)
+        page.draw_rect(
+            area * page.derotation_matrix,
+            color=(0.86, 0.15, 0.15),
+            fill=(1, 0.85, 0.1),
+            fill_opacity=0.3,
+            width=1.2,
+        )
+        return render_page(page, dpi).tobytes("png")
+
+
 def read_document(
     path: Path, mime_type: str, *, ocr: OcrEngine | None, dpi: int, max_pages: int
 ) -> DocumentText:

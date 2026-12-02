@@ -5,15 +5,16 @@ description = "Reconciles invoices, purchase orders and goods receipt notes."
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
-testpaths = ["backend/tests"]
-pythonpath = ["backend"]
+testpaths = ["backend/tests", "frontend/tests"]
+# `backend` comes first so that `app` means the backend package, not frontend/app.py.
+pythonpath = ["backend", "frontend"]
 addopts = "-ra --strict-markers"
 markers = ["integration: needs a running PostgreSQL server"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["backend"]
+src = ["backend", "frontend"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]

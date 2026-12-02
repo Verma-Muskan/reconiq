@@ -274,6 +274,23 @@ def test_download_and_page_image(client: TestClient) -> None:
     assert client.get(f"{base}/pages/0").status_code == 422
 
 
+def test_page_image_can_highlight_a_value(client: TestClient, storage: FileStorage) -> None:
+    batch_id = make_batch(client)
+    picture = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 400, 300))
+    picture.clear_with(255)
+    files = [("a.pdf", CLASSIC[0].read_bytes()), ("b.png", picture.tobytes("png"))]
+    created = upload(client, batch_id, files).json()["created"]
+    for document in created:
+        url = f"/api/v1/documents/{document['id']}/pages/1"
+        plain = client.get(url)
+        marked = client.get(url, params={"highlight": "40,60,200,90"})
+        assert marked.status_code == 200
+        assert marked.content != plain.content
+        assert client.get(url).content == plain.content  # the file itself is unchanged
+    for bad in ("1,2,3", "a,b,c,d", "nan,1,2,3", "1e9,1,2,3"):
+        assert client.get(url, params={"highlight": bad}).status_code == 422, bad
+
+
 def test_removing_a_document_removes_its_file(client: TestClient, storage: FileStorage) -> None:
     batch_id = make_batch(client)
     created = upload_classic(client, batch_id)
