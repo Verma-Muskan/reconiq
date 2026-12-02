@@ -15,11 +15,13 @@ ReconIQ never approves invoices or starts payments. It helps a person decide.
 | 4 | Extraction connected to the engine | Done |
 | 5 | Streamlit interface | Done |
 | 6 | Investigation agent | Done (tested with a scripted model; see the agent section) |
-| 7 | Excel reports, evaluation, documentation | Not started |
+| 7 | Excel reports, evaluation, documentation | Done |
 
 The whole workflow works in the browser: upload documents, extract them, reconcile, correct
 values, recalculate and detect duplicate invoices. With an LLM configured, a discrepancy can
-also be investigated by the agent. There is no Excel report yet.
+also be investigated by the agent, and any result can be downloaded as an Excel workbook.
+
+ReconIQ only helps a person decide. It never approves an invoice or starts a payment.
 
 ## Run it
 
@@ -66,6 +68,7 @@ submits a duplicate, then deletes what it created:
 | `PUT /batches/{id}/line-matches` | Pair or unpair line items by hand |
 | `POST /batches/{id}/reconcile` | Recalculate, optionally with new tolerances |
 | `GET /batches/{id}/history` | Earlier results and every change |
+| `GET /batches/{id}/report` | The current result as an Excel workbook |
 
 To correct a value, send the `version` from the record and only what changes. Send amounts as
 text so that no precision is lost:
@@ -126,6 +129,37 @@ expect from real documents. To reproduce:
 .venv\Scripts\python.exe evaluation\generate_data.py
 .venv\Scripts\python.exe evaluation\metrics.py --write
 ```
+
+### Measured reconciliation
+
+[evaluation/results/reconciliation.md](evaluation/results/reconciliation.md) injects defects
+(wrong price, quantity, total, vendor, PO number, currency, a missing receipt, a duplicate, an
+unordered item, a change just inside and just outside the tolerance) into the 27 synthetic
+sets, and also reconciles the generated PDFs end to end. On the day it was measured: 0 of 27
+clean sets were wrongly flagged, and all 351 reactions were as expected. Read that with care:
+the defects are blunt, the author of the documents also wrote the engine, and the `heldout`
+layout comes out as *Needs review* because extraction misses some fields there. The report lists
+what is not covered.
+
+```powershell
+.venv\Scripts\python.exe evaluation\reconciliation_eval.py --write
+.venv\Scripts\python.exe evaluation\agent_eval.py --write   # needs an LLM; see results/agent.md
+```
+
+Agent accuracy is **not measured**: no LLM was available. `agent_eval.py` is written but has not
+been run against a real model.
+
+## Excel report
+
+The **Reports** page (or `GET /batches/{id}/report`) produces a workbook with four sheets:
+*Summary* (result, check counts, tolerances, documents), *Document comparison* (every header
+field side by side with its check), *Discrepancies* (expected and actual values, sources and the
+suggested action) and *Line items* (ordered, billed and received per item).
+
+It is built from the stored result, so it matches what the screen shows. Amounts are numbers
+with Indian digit grouping; text read from documents is always written as plain text, so a value
+such as `=HYPERLINK(...)` in a document appears as text and is never evaluated. Preparing a
+report is recorded in the activity log.
 
 ## Try the reconciliation engine
 
@@ -279,7 +313,9 @@ The first run downloads model files into `models_cache/`. Without OCR, scanned f
 message saying so; digital PDFs are unaffected. On a laptop CPU expect tens of seconds per
 scanned page.
 
-The Docker image does **not** include OCR yet. To process scans, run the API locally.
+The Docker image does **not** include OCR by default. Either run the API locally, or set
+`INSTALL_OCR=true` in `.env` and run `docker compose build api` (large download; this option
+has not been built or tested). Models are kept in the `models` volume.
 
 ## Layout
 
@@ -299,7 +335,7 @@ backend/
   tests/
 frontend/           Streamlit interface; talks only to the API
 sample_data/        synthetic documents and reconciliation scenarios
-evaluation/         data generator, known values, metrics and results
+evaluation/         data generator, known values, extraction, reconciliation and agent evaluation
 scripts/            environment checks and the JSON reconciliation command
 ```
 

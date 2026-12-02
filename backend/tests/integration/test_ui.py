@@ -70,7 +70,9 @@ def break_total(client: TestClient, batch_id: str) -> None:
     )
 
 
-@pytest.mark.parametrize("name", ["dashboard", "documents", "processing", "review", "results"])
+@pytest.mark.parametrize(
+    "name", ["dashboard", "documents", "processing", "review", "results", "reports"]
+)
 def test_every_page_works_with_an_empty_database(client: TestClient, name: str) -> None:
     test = page(client, name)
     assert not test.error
@@ -295,3 +297,13 @@ def test_without_a_model_investigation_is_off_and_results_still_show(client: Tes
     assert "Investigation is off" in html(test)
     assert not [item for item in test.button if item.label.startswith("Investigate")]
     assert "Mismatch" in html(test)
+
+
+def test_report_is_prepared_then_downloaded(client: TestClient) -> None:
+    batch_id = reconciled(client)
+    test = page(client, "reports", batch_id)
+    assert "four sheets" in "".join(item.value for item in test.markdown)
+    button(test, "Prepare Excel report").click().run()
+    assert not test.exception
+    history = client.get(f"/api/v1/batches/{batch_id}/history").json()["audit"]
+    assert "report_exported" in {entry["action"] for entry in history}

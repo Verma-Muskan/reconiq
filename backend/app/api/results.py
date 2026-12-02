@@ -1,10 +1,11 @@
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 
 from app.api.deps import SessionDep, SettingsDep
 from app.schemas.result_api import HistoryRead, LineMatchUpdate, ReconcileRequest, ResultRead
 from app.services import reconciliation as service
+from app.services import reports
 
 router = APIRouter(prefix="/batches/{batch_id}", tags=["results"])
 
@@ -35,3 +36,18 @@ def get_result(batch_id: UUID, session: SessionDep) -> ResultRead:
 @router.get("/history", response_model=HistoryRead)
 def get_history(batch_id: UUID, session: SessionDep) -> HistoryRead:
     return service.history(session, batch_id)
+
+
+@router.get(
+    "/report",
+    response_class=Response,
+    responses={200: {"content": {reports.MEDIA_TYPE: {}}}},
+)
+def download_report(batch_id: UUID, session: SessionDep) -> Response:
+    """The current result as an Excel workbook with four sheets."""
+    content, filename = reports.build(session, batch_id)
+    return Response(
+        content,
+        media_type=reports.MEDIA_TYPE,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

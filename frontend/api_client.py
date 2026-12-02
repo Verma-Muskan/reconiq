@@ -145,6 +145,12 @@ class ApiClient:
     def history(self, batch_id: str) -> dict:
         return self._call("GET", f"batches/{batch_id}/history")
 
+    def report(self, batch_id: str) -> bytes:
+        response = self._send("GET", f"batches/{batch_id}/report")
+        if response.status_code >= 400:
+            raise ApiError(_error_message(response), response.status_code)
+        return response.content
+
     # --- Investigation agent --------------------------------------------------------------
 
     def agent_status(self) -> dict:

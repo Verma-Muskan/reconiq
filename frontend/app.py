@@ -9,7 +9,7 @@ from pathlib import Path
 import streamlit as st
 
 from components.shared import current_batch, run_page, select_batch
-from views import dashboard, documents, processing, results, review
+from views import dashboard, documents, processing, reports, results, review
 
 STYLES = Path(__file__).with_name("styles.css")
 
@@ -29,6 +29,7 @@ pages = {
     "processing": _page(processing, "Processing", ":material/progress_activity:", "processing"),
     "review": _page(review, "Review and compare", ":material/compare_arrows:", "review"),
     "results": _page(results, "Results", ":material/fact_check:", "results"),
+    "reports": _page(reports, "Reports", ":material/download:", "reports"),
 }
 st.session_state["pages"] = pages
 

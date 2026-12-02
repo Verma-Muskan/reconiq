@@ -20,7 +20,11 @@ services:
       retries: 10
 
   api:
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        # Set INSTALL_OCR=true in .env to include OCR (large; not covered by the test suite).
+        INSTALL_OCR: ${INSTALL_OCR:-false}
     env_file:
       - path: .env
         required: false
@@ -31,6 +35,7 @@ services:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - documents:/data/storage
+      - models:/data/models
     depends_on:
       db:
         condition: service_healthy
@@ -46,3 +51,4 @@ services:
 volumes:
   pgdata:
   documents:
+  models:
