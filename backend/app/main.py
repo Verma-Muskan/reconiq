@@ -11,7 +11,7 @@ from app.core.config import get_settings
 from app.core.database import session_factory_dependency
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
-from app.services import processing
+from app.services import investigation, processing
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +22,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     try:
         with factory()() as session:
             recovered = processing.recover_interrupted(session)
+            recovered += investigation.recover_interrupted(session)
         if recovered:
             logger.warning("Marked %d interrupted batch(es) as failed", recovered)
     except SQLAlchemyError:

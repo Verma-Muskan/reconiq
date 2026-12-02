@@ -2,8 +2,10 @@ import pytest
 
 from views_data import (
     check_counts,
+    describe_step,
     document_titles,
     header_comparison,
+    latest_runs,
     merged_overrides,
     stage_states,
 )
@@ -98,3 +100,41 @@ def test_a_new_pairing_replaces_the_old_decision_for_that_line() -> None:
     ]
     new = {"document_id": "a", "line_no": 1, "po_line_no": None}
     assert merged_overrides(old, new) == [old[1], new]
+
+
+def test_latest_run_of_each_discrepancy_is_kept() -> None:
+    runs = [
+        {"id": "new", "discrepancy_id": "d1"},
+        {"id": "other", "discrepancy_id": "d2"},
+        {"id": "old", "discrepancy_id": "d1"},
+    ]
+    assert {key: run["id"] for key, run in latest_runs(runs).items()} == {
+        "d1": "new",
+        "d2": "other",
+    }
+
+
+def step(tool: str, arguments: dict, output: dict | None = None, error: str | None = None) -> dict:
+    return {"tool_name": tool, "arguments": arguments, "output": output, "error_message": error}
+
+
+def test_steps_are_described_in_plain_words() -> None:
+    titles = {"abc": "Invoice"}
+    search = step("search_document_text", {"document": "abc", "query": "total"})
+    search["output"] = {"matches": [], "total_matches": 2}
+    assert describe_step(search, titles) == (
+        "Searched the document text of Invoice: total",
+        "2 matching row(s)",
+    )
+    assert describe_step(
+        step("calculate", {"expression": "1+2"}, {"result": "3.0000"}), titles
+    ) == (
+        "Calculated: 1+2",
+        "= 3.0000",
+    )
+    refused = step("propose_correction", {"document": "zzz"}, error="Not in the text.")
+    assert describe_step(refused, titles) == (
+        "Proposed a correction",
+        "Not done: Not in the text.",
+    )
+    assert describe_step(step("something_new", {}), titles)[0] == "Something new"

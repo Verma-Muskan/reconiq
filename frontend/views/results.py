@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from components import ui
+from components import investigation, ui
 from components.evidence import source_dialog
 from components.shared import (
     api,
@@ -23,7 +23,14 @@ from formatting import (
     plain_number,
     show_time,
 )
-from views_data import check_counts, document_titles, line_choices, line_table, merged_overrides
+from views_data import (
+    check_counts,
+    document_titles,
+    latest_runs,
+    line_choices,
+    line_table,
+    merged_overrides,
+)
 
 SEPARATE = 0
 
@@ -75,7 +82,7 @@ def render() -> None:
         [f"Discrepancies ({found})", "All checks", "Line items", "History", "Settings"]
     )
     with discrepancies:
-        _discrepancies(result, titles)
+        _discrepancies(batch["id"], result, titles)
     with fields:
         _checks(result, titles)
     with lines:
@@ -95,7 +102,7 @@ def _source_title(ref: dict, titles: dict[str, str]) -> str:
     return title + page
 
 
-def _discrepancies(result: dict, titles: dict[str, str]) -> None:
+def _discrepancies(batch_id: str, result: dict, titles: dict[str, str]) -> None:
     if not result["discrepancies"]:
         st.success("No discrepancies were found.")
         return
@@ -106,10 +113,16 @@ def _discrepancies(result: dict, titles: dict[str, str]) -> None:
         format_func=str.title,
         key="severity-filter",
     )
+    agent = api().agent_status()
+    runs = latest_runs(api().agent_runs(batch_id)) if agent["enabled"] else {}
+    if not agent["enabled"]:
+        investigation.off_notice(agent)
     for item in result["discrepancies"]:
         if severity not in (None, "all", item["severity"]):
             continue
         ui.discrepancy_card(item)
+        if agent["enabled"]:
+            investigation.panel(item, runs.get(item["id"]), titles)
         sources = item["source_refs"]
         if sources:
             with st.expander(f"Sources ({len(sources)})"):

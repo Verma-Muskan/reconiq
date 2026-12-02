@@ -74,7 +74,7 @@ def classify_with_llm(client: LLMClient, document: DocumentText) -> DocumentType
         return DocumentType.UNKNOWN
 
 
-class _SourceText:
+class SourceText:
     """Looks up whether a value really appears in the document."""
 
     def __init__(self, document: DocumentText) -> None:
@@ -114,7 +114,7 @@ def _spaced(text: str) -> str:
     return " ".join(cleaned for word in text.split() if (cleaned := normalize.identifier(word)))
 
 
-def _convert(name: str, raw: str) -> Any:
+def convert_value(name: str, raw: str) -> Any:
     if name in DATE_FIELDS:
         found = find_date(raw)
         return found[1] if found else None
@@ -129,7 +129,7 @@ def _note(field: str, code: str, message: str, severity=IssueSeverity.INFO) -> V
     return ValidationIssue(field=field, code=code, message=message, severity=severity)
 
 
-def _evidence(source: _SourceText, document_id: UUID, name: str, row: Row, raw: str):
+def _evidence(source: SourceText, document_id: UUID, name: str, row: Row, raw: str):
     return FieldEvidence(
         document_id=document_id,
         field=name,
@@ -189,7 +189,7 @@ def fill_missing(
         issues.append(_note("document", "llm_failed", f"The LLM could not be used: {error}"))
         return Extraction(data, extraction.evidence, issues)
 
-    source = _SourceText(document)
+    source = SourceText(document)
     schema = SCHEMAS[doc_type]
     evidence = list(extraction.evidence)
     updates: dict[str, Any] = {}
@@ -199,7 +199,7 @@ def fill_missing(
     ) -> Any:
         if not isinstance(raw, str) or not raw.strip():
             return None
-        value = _convert(name, raw)
+        value = convert_value(name, raw)
         row = source.locate(name, value, rows) if value is not None else None
         if row is None:
             issues.append(

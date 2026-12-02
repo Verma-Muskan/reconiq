@@ -144,3 +144,21 @@ class ApiClient:
 
     def history(self, batch_id: str) -> dict:
         return self._call("GET", f"batches/{batch_id}/history")
+
+    # --- Investigation agent --------------------------------------------------------------
+
+    def agent_status(self) -> dict:
+        return self._call("GET", "agent/status")
+
+    def agent_runs(self, batch_id: str) -> list[dict]:
+        return self._call("GET", f"batches/{batch_id}/agent-runs")["runs"]
+
+    def agent_run(self, run_id: str) -> dict:
+        return self._call("GET", f"agent-runs/{run_id}")
+
+    def investigate(self, discrepancy_id: str) -> dict:
+        return self._call("POST", f"discrepancies/{discrepancy_id}/investigate")
+
+    def decide_proposal(self, proposal_id: str, accept: bool) -> dict:
+        action = "accept" if accept else "reject"
+        return self._call("POST", f"agent-proposals/{proposal_id}/{action}")

@@ -14,12 +14,12 @@ ReconIQ never approves invoices or starts payments. It helps a person decide.
 | 3 | Upload, extraction, validation, LLM adapter | Done |
 | 4 | Extraction connected to the engine | Done |
 | 5 | Streamlit interface | Done |
-| 6 | Investigation agent | Not started |
+| 6 | Investigation agent | Done (tested with a scripted model; see the agent section) |
 | 7 | Excel reports, evaluation, documentation | Not started |
 
 The whole workflow works in the browser: upload documents, extract them, reconcile, correct
-values, recalculate and detect duplicate invoices. There is no investigation agent and no Excel
-report yet.
+values, recalculate and detect duplicate invoices. With an LLM configured, a discrepancy can
+also be investigated by the agent. There is no Excel report yet.
 
 ## Run it
 
@@ -237,6 +237,34 @@ With `groq`, text from your documents is sent to an external service. Use `ollam
 that must stay on your machine.
 
 Check the configured provider: `.venv\Scripts\python.exe scripts\check_llm.py`
+
+## Investigation agent (optional)
+
+On the Results page, each discrepancy has an **Investigate** button when `LLM_PROVIDER` is set.
+It starts a bounded loop (plain Python, at most `AGENT_MAX_STEPS` = 6 steps) in which the model
+picks one tool per step: read the extracted data, search a document's text, read a page, calculate
+(exact `Decimal` arithmetic, so the model never does sums), find related batches, propose a
+correction, or draft a message to the vendor. Every step is stored and shown.
+
+What it can and cannot do:
+
+- It **cannot change anything**. A correction takes effect only when you press *Apply
+  correction*, which goes through the same path as a manual edit (version check, audit log,
+  recalculation). A proposal goes stale if the document changed after it was made.
+- A proposed value is accepted only if it **appears in the document text**; otherwise the step
+  is refused and the refusal is shown. The agent explains genuine discrepancies (for example
+  over-billing) and drafts a vendor message instead of "fixing" them.
+- Document text and tool results are passed to the model as data with an instruction not to
+  follow anything written in them. That reduces, but cannot eliminate, prompt-injection risk;
+  the real protection is that the agent has no tool that writes.
+- With `LLM_PROVIDER=none` the button is replaced by a note and nothing else changes. If a run
+  fails (rate limit, no conclusion within the step limit) it is marked failed with the reason.
+
+`scripts/check_llm.py` sends the agent's exact request shape to your provider.
+
+**Tested so far:** the loop, the tools and the accept/reject flow are covered by automated tests
+that use a *scripted* model, against the real API and database. It has **not** been run against a
+real model yet, so how well Groq or Ollama models choose tools is unmeasured.
 
 ## OCR (optional, for scanned documents)
 

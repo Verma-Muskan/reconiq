@@ -286,3 +286,12 @@ def test_saving_an_untouched_form_changes_nothing(client: TestClient) -> None:
     button(test, "Save corrections").click().run()
     assert any("Nothing was changed" in item.value for item in test.info)
     assert client.get(f"/api/v1/documents/{document_id}/record").json()["version"] == 1
+
+
+def test_without_a_model_investigation_is_off_and_results_still_show(client: TestClient) -> None:
+    batch_id = reconciled(client)
+    break_total(client, batch_id)
+    test = page(client, "results", batch_id)
+    assert "Investigation is off" in html(test)
+    assert not [item for item in test.button if item.label.startswith("Investigate")]
+    assert "Mismatch" in html(test)

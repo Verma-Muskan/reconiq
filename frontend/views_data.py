@@ -180,3 +180,56 @@ def merged_overrides(current: list[dict], change: dict) -> list[dict]:
     key = (change["document_id"], change["line_no"])
     kept = [item for item in current if (item["document_id"], item["line_no"]) != key]
     return [*kept, change]
+
+
+ACTIVE_RUN = ("queued", "running")
+_TOOLS = {
+    "get_record": "Read the extracted data",
+    "search_document_text": "Searched the document text",
+    "get_page_text": "Read a page",
+    "calculate": "Calculated",
+    "find_related_batches": "Looked for related batches",
+    "propose_correction": "Proposed a correction",
+    "draft_vendor_message": "Drafted a message to the vendor",
+    "finish": "Concluded",
+    "invalid": "Gave an unusable answer",
+}
+
+
+def latest_runs(runs: list[dict]) -> dict[str, dict]:
+    """The newest run of each discrepancy. The API lists newest first."""
+    latest: dict[str, dict] = {}
+    for run in runs:
+        latest.setdefault(run["discrepancy_id"], run)
+    return latest
+
+
+def describe_step(step: dict, titles: dict[str, str]) -> tuple[str, str]:
+    """(what was done, what came of it) for one step, as plain text."""
+    arguments = step["arguments"]
+    title = _TOOLS.get(step["tool_name"], label(step["tool_name"]))
+    document = arguments.get("document")
+    if document:
+        title += f" of {titles.get(document, document)}" if document in titles else ""
+    detail = next(
+        (
+            str(arguments[key])
+            for key in ("query", "expression", "field", "page", "subject")
+            if arguments.get(key) not in (None, "")
+        ),
+        "",
+    )
+    if detail:
+        title += f": {detail}"
+    if step["error_message"]:
+        return title, f"Not done: {step['error_message']}"
+    output = step["output"] or {}
+    if "matches" in output:
+        return title, f"{output['total_matches']} matching row(s)"
+    if "result" in output:
+        return title, f"= {output['result']}"
+    if "found_on_page" in output:
+        return title, f"Found in the document, page {output['found_on_page']}"
+    if "batches" in output:
+        return title, f"{len(output['batches'])} related document(s)"
+    return title, ""

@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
 import httpx2  # noqa: E402
 
+from app.agent.runner import ACTION_SCHEMA, SYSTEM, TOOL_HELP, Action  # noqa: E402
 from app.core.config import LLMProvider, Settings  # noqa: E402
 
 SAMPLE = "Invoice INV-77 from Sharma Traders. Grand total Rs. 11,800.00."
@@ -88,6 +89,33 @@ def check_tool_call(client: httpx2.Client, model: str) -> str:
     return f"calculate({arguments['expression']!r})"
 
 
+def check_agent_step(client: httpx2.Client, model: str) -> str:
+    """The exact request the investigation agent sends, with a made-up case."""
+    user = (
+        "Discrepancy\n- description: Invoice total differs from the purchase order.\n\n"
+        "Documents in this batch\n- id 1: invoice (a.pdf)\n\n"
+        f"{TOOL_HELP}\n\nWhat has happened so far\nNo steps yet.\n\nStep 1 of at most 6. "
+        "First, read the extracted data of the invoice."
+    )
+    message = chat(
+        client,
+        {
+            "model": model,
+            "temperature": 0,
+            "messages": [
+                {"role": "system", "content": SYSTEM},
+                {"role": "user", "content": user},
+            ],
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": "agent_step", "strict": True, "schema": ACTION_SCHEMA},
+            },
+        },
+    )
+    action = Action.model_validate(json.loads(message["content"]))
+    return f"{action.tool} {action.arguments()}"
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     settings = Settings()
@@ -111,6 +139,7 @@ def main() -> int:
         for name, check in (
             ("structured output", check_structured_output),
             ("tool calling", check_tool_call),
+            ("agent step", check_agent_step),
         ):
             start = time.perf_counter()
             try:
