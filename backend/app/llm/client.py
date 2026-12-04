@@ -12,7 +12,7 @@ from app.core.config import LLMProvider, Settings
 
 logger = logging.getLogger(__name__)
 
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 5
 MAX_WAIT_SECONDS = 30.0
 
 
@@ -29,6 +29,25 @@ class LLMClient(Protocol):
     ) -> dict[str, Any]: ...
 
 
+def _error_code(response: httpx2.Response) -> str | None:
+    """The short error code of the service, never its message, which can echo document text."""
+    try:
+        code = response.json()["error"]["code"]
+    except (ValueError, KeyError, TypeError):
+        return None
+    return code if isinstance(code, str) and len(code) <= 60 else None
+
+
+def _unusable_generation(response: httpx2.Response) -> bool:
+    """Groq answers 400 when the model produced a malformed or tool-style reply. A second try
+    usually works, because the model is not deterministic even at temperature 0."""
+    return response.status_code == 400 and _error_code(response) in (
+        "tool_use_failed",
+        "json_validate_failed",
+        "output_parse_failed",
+    )
+
+
 class OpenAICompatibleClient:
     def __init__(
         self,
@@ -38,11 +57,13 @@ class OpenAICompatibleClient:
         model: str,
         api_key: str | None = None,
         timeout: float = 120,
+        reasoning_effort: str | None = None,
         transport: httpx2.BaseTransport | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self.provider = provider
         self.model = model
+        self._reasoning_effort = reasoning_effort
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         self._http = httpx2.Client(
             base_url=base_url.rstrip("/") + "/",
@@ -64,10 +85,16 @@ class OpenAICompatibleClient:
                     return response.json()["choices"][0]["message"]
                 except (ValueError, KeyError, IndexError, TypeError) as error:
                     raise LLMError("The response had an unexpected shape.") from error
-            retryable = response.status_code == 429 or response.status_code >= 500
+            retryable = (
+                response.status_code == 429
+                or response.status_code >= 500
+                or _unusable_generation(response)
+            )
             if not retryable or attempt == MAX_ATTEMPTS:
                 # The body is not logged: it can echo document text.
-                raise LLMError(f"The service returned HTTP {response.status_code}.")
+                code = _error_code(response)
+                detail = f" ({code})" if code else ""
+                raise LLMError(f"The service returned HTTP {response.status_code}{detail}.")
             try:
                 wait = float(response.headers.get("retry-after", ""))
             except ValueError:
@@ -81,20 +108,21 @@ class OpenAICompatibleClient:
     def complete_json(
         self, *, system: str, user: str, schema_name: str, schema: dict[str, Any]
     ) -> dict[str, Any]:
-        message = self._post(
-            {
-                "model": self.model,
-                "temperature": 0,
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user},
-                ],
-                "response_format": {
-                    "type": "json_schema",
-                    "json_schema": {"name": schema_name, "strict": True, "schema": schema},
-                },
-            }
-        )
+        body: dict[str, Any] = {
+            "model": self.model,
+            "temperature": 0,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": schema_name, "strict": True, "schema": schema},
+            },
+        }
+        if self._reasoning_effort:
+            body["reasoning_effort"] = self._reasoning_effort
+        message = self._post(body)
         try:
             data = json.loads(message["content"])
         except (KeyError, TypeError, ValueError) as error:
@@ -117,4 +145,6 @@ def build_llm_client(settings: Settings) -> LLMClient | None:
         model=str(settings.llm_model),
         api_key=key,
         timeout=settings.llm_timeout_seconds,
+        # Without this, gpt-oss on Groq often writes its reasoning instead of the JSON.
+        reasoning_effort="low" if "gpt-oss" in str(settings.llm_model) else None,
     )

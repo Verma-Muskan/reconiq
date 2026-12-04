@@ -146,8 +146,7 @@ what is not covered.
 .venv\Scripts\python.exe evaluation\agent_eval.py --write   # needs an LLM; see results/agent.md
 ```
 
-Agent accuracy is **not measured**: no LLM was available. `agent_eval.py` is written but has not
-been run against a real model.
+Agent accuracy was measured once, with a poor result: 0 of 8 runs finished (see the agent section).
 
 ## Excel report
 
@@ -297,8 +296,11 @@ What it can and cannot do:
 `scripts/check_llm.py` sends the agent's exact request shape to your provider.
 
 **Tested so far:** the loop, the tools and the accept/reject flow are covered by automated tests
-that use a *scripted* model, against the real API and database. It has **not** been run against a
-real model yet, so how well Groq or Ollama models choose tools is unmeasured.
+that use a *scripted* model, against the real API and database. Against a real model it is **not
+reliable yet**: with Groq `openai/gpt-oss-20b` (free tier) 0 of 8 evaluation runs finished with a
+finding, because the model often replies in its own function-call format and the API rejects it
+(see [evaluation/results/agent.md](evaluation/results/agent.md)). Failed runs change nothing.
+Native function calling, a larger model or Ollama have not been tried.
 
 ## OCR (optional, for scanned documents)
 

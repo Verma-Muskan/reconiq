@@ -33,7 +33,7 @@ class FakeTools:
 
 def step(tool: str, **fields: Any) -> dict[str, Any]:
     base = dict.fromkeys(runner.ACTION_SCHEMA["required"])
-    return {**base, "thought": "t", "tool": tool, **fields}
+    return {**base, "action": tool, **fields}
 
 
 CASE = runner.Case(
@@ -77,7 +77,7 @@ def test_a_tool_error_goes_back_to_the_model_and_is_recorded() -> None:
     outcome, log = run(script)
     assert outcome.finding == "Cannot say"
     assert log[0][4] == "nope"
-    assert "ERROR: nope" in script.prompts[1]
+    assert "It was refused: nope" in script.prompts[1]
 
 
 def test_stops_at_the_step_limit() -> None:
@@ -97,7 +97,7 @@ def test_finishing_without_a_finding_is_not_accepted() -> None:
 
 
 def test_an_invalid_step_is_recorded_and_the_loop_goes_on() -> None:
-    script = Script({"tool": "delete_everything"}, step("finish", finding="Done"))
+    script = Script({"action": "delete_everything"}, step("finish", finding="Done"))
     outcome, log = run(script)
     assert outcome.finding == "Done"
     assert log[0][1] == "invalid"

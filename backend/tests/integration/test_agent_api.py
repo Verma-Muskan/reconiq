@@ -32,7 +32,7 @@ ACTION_FIELDS = [
 
 
 def step(tool: str, **fields: Any) -> dict[str, Any]:
-    return {"thought": "t", "tool": tool, **dict.fromkeys(ACTION_FIELDS), **fields}
+    return {"action": tool, **dict.fromkeys(ACTION_FIELDS), **fields}
 
 
 class ScriptedModel:

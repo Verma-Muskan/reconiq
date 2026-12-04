@@ -66,11 +66,21 @@ def test_rate_limit_is_retried_after_the_requested_wait() -> None:
     assert waits == [7.0]
 
 
+def test_a_malformed_generation_is_retried_but_other_bad_requests_are_not() -> None:
+    waits: list[float] = []
+    bad = httpx2.Response(400, json={"error": {"code": "tool_use_failed", "message": "x"}})
+    assert ask(client_for(bad, answer({"a": 1}), waits=waits)) == {"a": 1}
+    assert len(waits) == 1
+    other = httpx2.Response(400, json={"error": {"code": "invalid_request_error"}})
+    with pytest.raises(LLMError):
+        ask(client_for(other, answer({"a": 1})))
+
+
 @pytest.mark.parametrize(
     "responses",
     [
         [httpx2.Response(401)],
-        [httpx2.Response(503)] * 3,
+        [httpx2.Response(503)] * 5,
         [httpx2.Response(429, headers={"retry-after": "3600"})],
         [answer("not json")],
         [answer([1, 2])],
@@ -233,3 +243,13 @@ def test_truncation_is_reported() -> None:
 )
 def test_classification_answer_is_checked(reply, expected: DocumentType) -> None:
     assert classify_with_llm(FakeLLM(reply), SOURCE) is expected
+
+
+def test_gpt_oss_is_asked_for_low_reasoning_effort() -> None:
+    settings = Settings(_env_file=None, llm_provider="groq", llm_api_key="k")
+    client = build_llm_client(settings)
+    assert client is not None and client._reasoning_effort == "low"
+    other = build_llm_client(
+        Settings(_env_file=None, llm_provider="ollama", llm_model="qwen3.5:4b-q4_K_M")
+    )
+    assert other is not None and other._reasoning_effort is None
